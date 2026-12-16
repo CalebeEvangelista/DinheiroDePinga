@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Dinheiro de Pinga</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#161616">
@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 :root{
+  color-scheme:dark;
   --bg:#161616;
   --surface:rgba(255,255,255,0.03);
   --surface-2:rgba(255,255,255,0.05);
@@ -28,7 +29,7 @@
   --red:#ef4444;
   --text-primary:#f5f5f5;
   --text-secondary:#a3a3a3;
-  --text-muted:#6b6b6b;
+  --text-muted:#949494;
   --radius:12px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -116,7 +117,7 @@ button:active{transform:scale(0.98);}
 /* ---------- App shell ---------- */
 #app{min-height:100vh;}
 header{
-  background:rgba(255,255,255,0.03);
+  background:rgba(27,27,27,0.92); /* quase opaco: o que rola por baixo não embaralha o saldo */
   backdrop-filter:blur(20px);
   -webkit-backdrop-filter:blur(20px);
   border-bottom:1px solid var(--border);
@@ -132,6 +133,7 @@ header{
 }
 .header-left{display:flex;align-items:center;gap:14px;}
 .header-left .wordmark{font-size:19px;}
+.header-acoes{display:flex;align-items:center;gap:14px;}
 .saldo-selo{
   display:flex;
   align-items:center;
@@ -233,6 +235,9 @@ main{padding:28px 24px;max-width:1100px;margin:0 auto;}
 .meta-pill.falta{background:rgba(239,68,68,0.1);color:var(--red);}
 .meta-pill.bateu{background:rgba(34,197,94,0.1);color:var(--green-light);}
 
+.compare-titulo{font-size:12px;font-weight:600;color:var(--text-secondary);margin:18px 0 10px;}
+.compare-titulo:first-child{margin-top:0;}
+.compare-nota{font-size:12px;color:var(--text-muted);}
 .compare-row{margin-bottom:16px;}
 .compare-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;}
 .compare-head .cat{color:var(--text-primary);}
@@ -246,7 +251,7 @@ main{padding:28px 24px;max-width:1100px;margin:0 auto;}
 .compare-bar-line .bar-track{flex:1;height:7px;background:rgba(255,255,255,0.05);border-radius:99px;overflow:hidden;}
 .compare-bar-line .bar-fill.atual{background:var(--gold);}
 .compare-bar-line .bar-fill.anterior{background:var(--text-muted);}
-.compare-bar-line .bar-val{font-size:11px;color:var(--text-secondary);width:70px;text-align:right;flex-shrink:0;}
+.compare-bar-line .bar-val{font-size:11px;color:var(--text-secondary);width:80px;white-space:nowrap;text-align:right;flex-shrink:0;}
 
 .panel{
   background:rgba(255,255,255,0.03);
@@ -315,7 +320,8 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 .bar-fill{height:100%;background:var(--gold);border-radius:99px;}
 
 /* seletor de mês (mapa de gastos) */
-.mes-seletor{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.mes-seletor{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px;padding-bottom:4px;}
+.mes-seletor .mes-btn{flex:none;}
 .mes-btn{
   background:rgba(255,255,255,0.03);
   color:var(--text-secondary);
@@ -382,16 +388,51 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 @media(max-width:640px){
   .form-row, .form-row.three{grid-template-columns:1fr;}
   header{flex-direction:column;align-items:flex-start;}
-  .balanco-grid{grid-template-columns:1fr;}
+  .balanco-grid{gap:10px;}
+  .balanco-item{padding:12px;}
+  .balanco-item .balanco-valor{font-size:16px;}
+  .header-acoes{gap:8px;width:100%;}
+  .saldo-selo{margin-right:auto;padding:8px 12px;}
+  .grid-2{grid-template-columns:1fr !important;}
+  /* histórico em lista: descrição e valor em cima, detalhes e botões embaixo */
+  .lista, .lista tbody{display:block;}
+  .lista thead{display:none;}
+  .lista tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:13px 0;border-bottom:1px solid var(--border);}
+  .lista tr:last-child{border-bottom:none;}
+  .lista tr:hover td{background:none;}
+  .lista td{display:block;padding:0;border:none;color:var(--text-secondary);font-size:12.5px;}
+  .lista .c-nome{order:1;flex:1 1 calc(100% - 140px);min-width:0;overflow-wrap:anywhere;font-size:14px;color:var(--text-primary);}
+  .lista .c-valor{order:2;flex:0 0 120px;text-align:right;white-space:nowrap;font-size:14px;font-weight:600;color:var(--text-primary);}
+  .lista .c-info{order:3;}
+  .lista .c-info[data-rotulo]::before{content:attr(data-rotulo) ' ';color:var(--text-muted);}
+  .lista .c-acoes{order:4;margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;}
+  .lista .c-acoes:empty{display:none;}
+  .toast{left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));text-align:center;}
   .perm-grid td:not(:first-child){width:auto;}
   .perm-grid td, .perm-grid th{padding:8px 6px;}
 }
 
+@media(max-width:380px){ .saldo-selo .ring{display:none;} .logout-btn{padding:8px 11px;} }
+
+/* dedo: botões maiores, e campo com 16px pro iPhone não dar zoom sozinho */
+@media(pointer:coarse),(max-width:640px){
+  input:not([type=checkbox]), select{font-size:16px;}
+  .icon-btn{min-height:40px;min-width:40px;justify-content:center;}
+  .mes-btn, .chip{min-height:40px;}
+  .logout-btn{min-height:40px;}
+  .perm-grid input[type=checkbox]{width:22px;height:22px;}
+  .resumo-opcao input{width:20px;height:20px;flex:none;}
+}
+/* iPhone com recorte: nada fica embaixo do relógio nem da barra de baixo */
+header{padding-top:calc(16px + env(safe-area-inset-top));}
+header, nav, main{padding-left:max(24px, env(safe-area-inset-left));padding-right:max(24px, env(safe-area-inset-right));}
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom));} /* sobra pro botão + não cobrir o fim da tela */
+
 /* ===== lançamento rápido ===== */
 .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;
   background:var(--gold);color:#161616;font-size:24px;border:none;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:50;cursor:pointer;}
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center;}
-.sheet{background:#1e1e1e;border:1px solid var(--border);border-radius:18px 18px 0 0;width:100%;max-width:520px;
+.sheet-bg{position:fixed;top:0;left:0;right:0;height:100%;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center;}
+.sheet{max-height:100%;overflow-y:auto;background:#1e1e1e;border:1px solid var(--border);border-radius:18px 18px 0 0;width:100%;max-width:520px;
   padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .18s ease-out;}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .sheet-tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
@@ -404,7 +445,63 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 .chip{padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-secondary);font-size:14px;}
 .chip.on{border-color:var(--gold);color:var(--gold);background:rgba(250,204,21,.1);}
 .sheet .btn-add{width:100%;justify-content:center;padding:15px;font-size:16px;margin-top:10px;}
+
+/* ---------- Janela de editar, faixa de conexão, esqueci a senha ---------- */
+.dlg{margin:auto;width:calc(100% - 32px);max-width:400px;background:#1f1f1f;color:var(--text-primary);border:1px solid var(--border);border-radius:16px;padding:22px;}
+.dlg::backdrop{background:rgba(0,0,0,.6);}
+.dlg h3{font-size:17px;margin-bottom:16px;}
+.dlg-acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;}
+.balao-rede{position:fixed;left:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:95;max-width:calc(100vw - 112px);
+  display:flex;align-items:center;gap:12px;background:#1c1c1c;border:1px solid rgba(255,255,255,0.16);border-radius:16px;padding:10px 16px 10px 14px;
+  box-shadow:0 12px 32px rgba(0,0,0,0.5);animation:balao .25s ease-out;}
+.balao-rede.hidden{display:none;}
+.balao-rede i{font-size:18px;color:#fb923c;}
+.balao-rede.enviando i{color:#60a5fa;}
+.balao-rede.ok i{color:var(--green-light);}
+.balao-rede b{display:block;font-size:13.5px;font-weight:600;}
+.balao-rede small{display:block;font-size:12px;color:var(--text-secondary);}
+@keyframes balao{from{transform:translateY(12px);}}
+.link-esqueci{display:inline-block;padding:8px;font-size:13px;color:var(--text-secondary);}
+.pendente-icone{color:var(--gold);font-size:11px;margin-left:6px;}
+
+/* ---------- Janela do convite (SweetAlert2) ---------- */
+.swal2-popup.dp-swal{background:#1f1f1f;color:var(--text-primary);border:1px solid var(--border);border-radius:16px;font-family:'Inter',sans-serif;}
+.dp-swal .swal2-title{font-size:20px;}
+.dp-swal .swal2-html-container{font-size:14px;line-height:1.5;}
+.dp-swal .swal2-confirm{background:var(--gold);color:#161616;font-weight:700;}
+.resumo-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
+.resumo-nav button{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);cursor:pointer;flex:none;}
+.resumo-nav button:disabled{opacity:.3;cursor:default;}
+.resumo-nome{font-weight:600;font-size:14px;text-align:center;}
+.resumo-nome small{display:block;font-weight:400;font-size:12px;color:var(--text-muted);margin-top:2px;}
+.resumo-sinais{margin:14px 0;display:grid;gap:7px;font-size:13px;line-height:1.45;}
+.resumo-sinais div{display:flex;gap:9px;align-items:baseline;}
+.resumo-sinais .bom i{color:var(--green-light);}
+.resumo-sinais .atencao i{color:var(--gold);}
+.resumo-opcao{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--text-secondary);margin:4px 0 12px;cursor:pointer;text-transform:none;letter-spacing:0;}
+.resumo-opcao input{width:auto;margin:0;accent-color:var(--gold);}
+.resumo-botoes{display:flex;flex-wrap:wrap;gap:8px;}
+.btn-sec{background:var(--surface-2);border:1px solid var(--border);color:var(--text-primary);padding:10px 16px;margin-top:6px;border-radius:8px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;}
+.nov-lista{text-align:left;display:grid;gap:13px;}
+.nov-lista div{display:grid;grid-template-columns:22px 1fr;gap:9px;}
+.nov-lista i{color:var(--gold);margin-top:3px;}
+.nov-lista b{display:block;color:var(--text-primary);margin-bottom:2px;}
+.nov-lista span{font-size:13px;color:var(--text-secondary);}
+.conv-dica{font-size:13px;color:var(--text-secondary);text-align:left;margin-bottom:8px;overflow-wrap:anywhere;}
+.conv-link{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.05);color:var(--text-primary);font-size:13px;}
+.conv-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;}
+.conv-acoes button,.conv-acoes a{flex:1 1 130px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.05);color:var(--text-primary);font:600 13px 'Inter',sans-serif;text-decoration:none;cursor:pointer;}
+.conv-acoes .whats{background:#1f9d55;border-color:#1f9d55;color:#fff;}
+.conv-perms{text-align:left;font-size:12px;color:var(--text-secondary);}
+.convite-aviso{font-size:13px;color:var(--text-secondary);margin-bottom:18px;line-height:1.5;}
+#login-email[readonly]{opacity:.7;}
+/* tablet e celular deitado: alvo bom pro dedo, e 16px evita o zoom do iPhone/iPad ao tocar no campo */
+@media (pointer:coarse){
+  input,select,textarea{font-size:16px;}
+  .icon-btn,.mes-btn{min-height:40px;min-width:40px;}
+}
 </style>
+<script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.28/dist/sweetalert2.all.min.js" integrity="sha384-dBkkHCj71/ardnpAAutGl7bDkHoiAWtqr0+/eMoN90imydFo7Nb/eNmD/X6GvBzL" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -414,16 +511,18 @@ tr:hover td{background:rgba(255,255,255,0.02);}
     <div class="wordmark">Dinheiro de <span>Pinga</span></div>
     <div class="tagline">controle financeiro da conveniência</div>
     <div class="divider-ornament"></div>
+    <div class="convite-aviso hidden" id="convite-aviso"></div>
     <div class="field">
-      <label>E-mail</label>
+      <label for="login-email">E-mail</label>
       <input type="email" id="login-email" placeholder="seu@email.com">
     </div>
     <div class="field">
-      <label>Senha</label>
+      <label id="label-senha" for="login-senha">Senha</label>
       <input type="password" id="login-senha" placeholder="••••••••">
     </div>
     <button class="btn-primary" id="btn-login">Entrar</button>
-    <div class="error-msg" id="login-error"></div>
+    <div class="error-msg" id="login-error" role="alert"></div>
+    <a href="#" id="link-esqueci" class="link-esqueci">Esqueci minha senha</a>
     <div style="margin-top:16px;font-size:13px;color:var(--text-muted);">
       <span id="toggle-mode-text">Ainda não tem conta?</span>
       <a href="#" id="toggle-mode-link" style="color:var(--gold-light);text-decoration:none;font-weight:600;">Criar conta</a>
@@ -437,9 +536,9 @@ tr:hover td{background:rgba(255,255,255,0.02);}
     <div class="wordmark">Bem-vindo!</div>
     <div class="tagline">só mais um passo antes de começar</div>
     <div class="divider-ornament"></div>
-    <div class="field"><label>Seu nome</label><input type="text" id="onb-nome" placeholder="ex: Calebe"></div>
-    <div class="field"><label>Nome do negócio</label><input type="text" id="onb-negocio" placeholder="ex: Conveniência do Calebe"></div>
-    <div class="field"><label>Dias de operação por semana</label><input type="number" min="1" max="7" id="onb-dias" value="6"></div>
+    <div class="field"><label for="onb-nome">Seu nome</label><input type="text" id="onb-nome" placeholder="ex: Calebe"></div>
+    <div class="field"><label for="onb-negocio">Nome do negócio</label><input type="text" id="onb-negocio" placeholder="ex: Conveniência do Calebe"></div>
+    <div class="field"><label for="onb-dias">Dias de operação por semana</label><input type="number" min="1" max="7" id="onb-dias" value="6"></div>
     <button class="btn-primary" id="btn-onboarding">Começar a usar</button>
     <div class="error-msg" id="onboarding-error"></div>
   </div>
@@ -447,12 +546,13 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
+  <div id="balao-rede" class="balao-rede hidden" role="status"></div>
   <header>
     <div class="header-left">
       <span class="wordmark">Dinheiro de <span>Pinga</span></span>
       <span style="color:var(--text-muted);font-size:13px;" id="header-negocio-nome"></span>
     </div>
-    <div style="display:flex;align-items:center;gap:14px;">
+    <div class="header-acoes">
       <div class="saldo-selo">
         <div class="ring"><i class="fa-solid fa-sack-dollar"></i></div>
         <div class="info">
@@ -512,14 +612,14 @@ tr:hover td{background:rgba(255,255,255,0.02);}
           <div class="sub" id="dash-falta-mes-sub">falta depositar pra cobrir as fixas</div>
         </div>
         <div class="card" id="card-contas-vencer">
-          <div class="label">Fixas vencendo (7 dias)</div>
+          <div class="label">Fixas a pagar (até 7 dias)</div>
           <div class="big" id="dash-contas-vencer">R$ 0,00</div>
           <div class="sub" id="dash-contas-vencer-count">0 conta(s)</div>
         </div>
       </div>
 
       <div class="panel" id="panel-fixas-vencendo" style="display:none;">
-        <h3><i class="fa-solid fa-bell"></i> Vencendo em breve</h3>
+        <h3><i class="fa-solid fa-bell"></i> Contas fixas a pagar</h3>
         <div id="fixas-vencendo-lista"></div>
       </div>
 
@@ -531,15 +631,19 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 
       <div class="panel">
         <h3><i class="fa-solid fa-arrow-right-arrow-left"></i> Comparativo mensal</h3>
-        <div class="section-sub" style="margin-bottom:14px;">Gastos deste mês comparados ao mês anterior, por categoria</div>
+        <div class="section-sub" style="margin-bottom:14px;">Este mês até hoje contra o normal de cada dia da semana (média das últimas 4 semanas). Conta fixa é comparada com ela mesma no mês passado.</div>
         <div id="comparativo-mensal"></div>
       </div>
 
       <div class="panel">
         <h3><i class="fa-solid fa-scale-balanced"></i> Balanço geral</h3>
-        <div class="section-sub" style="margin-bottom:14px;">Quanto entrou e quanto saiu do caixa, no mês selecionado</div>
+        <div class="section-sub" style="margin-bottom:14px;">O que veio do mês passado, o que entrou, o que saiu e quanto ficou</div>
         <div class="mes-seletor" id="balanco-mes-seletor"></div>
         <div class="balanco-grid">
+          <div class="balanco-item">
+            <div class="balanco-label">Veio do mês passado</div>
+            <div class="balanco-valor" id="balanco-antes">R$ 0,00</div>
+          </div>
           <div class="balanco-item entrada">
             <div class="balanco-label">Total depositado</div>
             <div class="balanco-valor" id="balanco-entrou">R$ 0,00</div>
@@ -547,6 +651,10 @@ tr:hover td{background:rgba(255,255,255,0.02);}
           <div class="balanco-item saida">
             <div class="balanco-label">Total saído</div>
             <div class="balanco-valor" id="balanco-saiu">R$ 0,00</div>
+          </div>
+          <div class="balanco-item">
+            <div class="balanco-label">Ficou no fim</div>
+            <div class="balanco-valor" id="balanco-ficou">R$ 0,00</div>
           </div>
         </div>
         <div class="meta-linha">
@@ -556,7 +664,29 @@ tr:hover td{background:rgba(255,255,255,0.02);}
         <button class="btn-add" id="btn-exportar-csv" style="margin-top:14px;"><i class="fa-solid fa-file-csv"></i> Exportar mês (CSV)</button>
       </div>
 
-      <div class="grid" style="grid-template-columns:1fr 1fr;">
+      <div class="panel" id="panel-resumo-ia">
+        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Resumo pra IA</h3>
+        <div class="section-sub" style="margin-bottom:14px;">Mande pro ChatGPT, Claude ou Gemini e receba uma análise do que está bom e do que dá pra melhorar. O pedido já vai escrito no arquivo.</div>
+        <div class="chips" id="resumo-tipos">
+          <button type="button" class="chip" data-tipo="semana">Semana</button>
+          <button type="button" class="chip on" data-tipo="mes">Mês</button>
+          <button type="button" class="chip" data-tipo="ano">Ano</button>
+        </div>
+        <div class="resumo-nav">
+          <button type="button" id="resumo-antes" aria-label="Período anterior"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="resumo-nome" id="resumo-nome"></div>
+          <button type="button" id="resumo-depois" aria-label="Próximo período"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div id="resumo-previa"></div>
+        <label class="resumo-opcao"><input type="checkbox" id="resumo-descricoes" checked> Incluir as descrições dos lançamentos (a análise fica melhor)</label>
+        <div class="resumo-botoes">
+          <button type="button" class="btn-add" id="resumo-copiar"><i class="fa-solid fa-copy"></i> Copiar pra IA</button>
+          <button type="button" class="btn-sec" id="resumo-baixar"><i class="fa-solid fa-file-lines"></i> Baixar TXT</button>
+          <button type="button" class="btn-sec hidden" id="resumo-enviar"><i class="fa-solid fa-share-nodes"></i> Compartilhar</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="grid-template-columns:1fr 1fr;">
         <div class="panel">
           <h3><i class="fa-solid fa-hand-holding-dollar"></i> Empréstimos em aberto</h3>
           <div id="dash-emprestimos-abertos"></div>
@@ -576,16 +706,16 @@ tr:hover td{background:rgba(255,255,255,0.02);}
       <div class="panel" id="panel-novo-depositos">
         <h3><i class="fa-solid fa-plus"></i> Novo depósito</h3>
         <div class="form-row three">
-          <div class="field"><label>Valor (R$)</label><input type="text" inputmode="decimal" placeholder="0,00" id="dep-valor"></div>
-          <div class="field"><label>Data</label><input type="date" id="dep-data"></div>
-          <div class="field"><label>Descrição</label><input type="text" id="dep-desc" placeholder="ex: lucro do dia 14/07"></div>
+          <div class="field"><label for="dep-valor">Valor (R$)</label><input type="text" inputmode="decimal" placeholder="0,00" id="dep-valor"></div>
+          <div class="field"><label for="dep-data">Data</label><input type="date" id="dep-data"></div>
+          <div class="field"><label for="dep-desc">Descrição</label><input type="text" id="dep-desc" placeholder="ex: lucro do dia 14/07"></div>
         </div>
         <button class="btn-add" id="btn-add-deposito"><i class="fa-solid fa-plus"></i> Registrar depósito</button>
       </div>
 
       <div class="panel" id="panel-hist-depositos">
         <h3><i class="fa-solid fa-list"></i> Histórico</h3>
-        <table>
+        <table class="lista">
           <thead><tr><th>Data</th><th>Descrição</th><th>Valor</th><th></th></tr></thead>
           <tbody id="tbl-depositos"></tbody>
         </table>
@@ -601,12 +731,12 @@ tr:hover td{background:rgba(255,255,255,0.02);}
       <div class="panel" id="panel-novo-fixas">
         <h3><i class="fa-solid fa-plus"></i> Nova despesa fixa</h3>
         <div class="form-row three">
-          <div class="field"><label>Nome</label><input type="text" id="fixa-nome" placeholder="ex: aluguel"></div>
-          <div class="field"><label>Valor mensal (R$)</label><input type="text" inputmode="decimal" placeholder="0,00" id="fixa-valor"></div>
-          <div class="field"><label>Dia de vencimento</label><input type="number" min="1" max="31" id="fixa-dia"></div>
+          <div class="field"><label for="fixa-nome">Nome</label><input type="text" id="fixa-nome" placeholder="ex: aluguel"></div>
+          <div class="field"><label for="fixa-valor">Valor mensal (R$)</label><input type="text" inputmode="decimal" placeholder="0,00" id="fixa-valor"></div>
+          <div class="field"><label for="fixa-dia">Dia de vencimento</label><input type="number" min="1" max="31" id="fixa-dia"></div>
         </div>
         <div class="field">
-          <label>Categoria</label>
+          <label for="fixa-categoria">Categoria</label>
           <select id="fixa-categoria">
             <option value="aluguel">Aluguel</option>
             <option value="funcionarios">Funcionários</option>
@@ -620,7 +750,7 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 
       <div class="panel" id="panel-hist-fixas">
         <h3><i class="fa-solid fa-list"></i> Contas cadastradas</h3>
-        <table>
+        <table class="lista">
           <thead><tr><th>Nome</th><th>Categoria</th><th>Vencimento</th><th>Valor</th><th>Status</th><th></th></tr></thead>
           <tbody id="tbl-fixas"></tbody>
         </table>
@@ -636,10 +766,10 @@ tr:hover td{background:rgba(255,255,255,0.02);}
       <div class="panel" id="panel-novo-despesas">
         <h3><i class="fa-solid fa-plus"></i> Nova despesa</h3>
         <div class="form-row three">
-          <div class="field"><label>Valor (R$)</label><input type="text" inputmode="decimal" placeholder="0,00" id="desp-valor"></div>
-          <div class="field"><label>Data</label><input type="date" id="desp-data"></div>
+          <div class="field"><label for="desp-valor">Valor (R$)</label><input type="text" inputmode="decimal" placeholder="0,00" id="desp-valor"></div>
+          <div class="field"><label for="desp-data">Data</label><input type="date" id="desp-data"></div>
           <div class="field">
-            <label>Categoria</label>
+            <label for="desp-categoria">Categoria</label>
             <select id="desp-categoria">
               <option value="gasolina">Gasolina</option>
               <option value="pessoal">Pessoal</option>
@@ -650,13 +780,13 @@ tr:hover td{background:rgba(255,255,255,0.02);}
             </select>
           </div>
         </div>
-        <div class="field"><label>Descrição</label><input type="text" id="desp-desc" placeholder="ex: gasolina do carro da loja"></div>
+        <div class="field"><label for="desp-desc">Descrição</label><input type="text" id="desp-desc" placeholder="ex: gasolina do carro da loja"></div>
         <button class="btn-add" id="btn-add-despesa"><i class="fa-solid fa-plus"></i> Registrar despesa</button>
       </div>
 
       <div class="panel" id="panel-hist-despesas">
         <h3><i class="fa-solid fa-list"></i> Histórico</h3>
-        <table>
+        <table class="lista">
           <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th></th></tr></thead>
           <tbody id="tbl-despesas"></tbody>
         </table>
@@ -672,16 +802,16 @@ tr:hover td{background:rgba(255,255,255,0.02);}
       <div class="panel" id="panel-novo-emprestimos">
         <h3><i class="fa-solid fa-plus"></i> Novo empréstimo</h3>
         <div class="form-row three">
-          <div class="field"><label>Valor (R$)</label><input type="text" inputmode="decimal" placeholder="0,00" id="emp-valor"></div>
-          <div class="field"><label>Data</label><input type="date" id="emp-data"></div>
-          <div class="field"><label>Motivo</label><input type="text" id="emp-motivo" placeholder="ex: comprar peça da moto"></div>
+          <div class="field"><label for="emp-valor">Valor (R$)</label><input type="text" inputmode="decimal" placeholder="0,00" id="emp-valor"></div>
+          <div class="field"><label for="emp-data">Data</label><input type="date" id="emp-data"></div>
+          <div class="field"><label for="emp-motivo">Motivo</label><input type="text" id="emp-motivo" placeholder="ex: comprar peça da moto"></div>
         </div>
         <button class="btn-add" id="btn-add-emprestimo"><i class="fa-solid fa-plus"></i> Registrar empréstimo</button>
       </div>
 
       <div class="panel" id="panel-hist-emprestimos">
         <h3><i class="fa-solid fa-list"></i> Todos os empréstimos</h3>
-        <table>
+        <table class="lista">
           <thead><tr><th>Data</th><th>Motivo</th><th>Valor</th><th>Devolvido</th><th>Status</th><th></th></tr></thead>
           <tbody id="tbl-emprestimos"></tbody>
         </table>
@@ -697,13 +827,13 @@ tr:hover td{background:rgba(255,255,255,0.02);}
       <div class="panel">
         <h3><i class="fa-solid fa-user-plus"></i> Novo convite</h3>
         <div class="form-row">
-          <div class="field"><label>Nome</label><input type="text" id="membro-nome" placeholder="ex: João do caixa" autocomplete="off"></div>
-          <div class="field"><label>E-mail</label><input type="email" id="membro-email" placeholder="joao@email.com" autocomplete="off"></div>
+          <div class="field"><label for="membro-nome">Nome</label><input type="text" id="membro-nome" placeholder="ex: João do caixa" autocomplete="off"></div>
+          <div class="field"><label for="membro-email">E-mail</label><input type="email" id="membro-email" placeholder="joao@email.com" autocomplete="off"></div>
         </div>
         <label style="margin-top:4px;">Permissões</label>
         <div id="membro-perms-novo"></div>
-        <button class="btn-add" id="btn-add-convite"><i class="fa-solid fa-paper-plane"></i> Criar convite</button>
-        <div class="perm-dica" style="margin-top:12px;margin-bottom:0;">Depois é só a pessoa abrir o sistema, clicar em <b>Criar conta</b> e usar este mesmo e-mail. Ela já entra direto na sua loja.</div>
+        <button class="btn-add" id="btn-add-convite"><i class="fa-solid fa-user-plus"></i> Criar convite</button>
+        <div class="perm-dica" style="margin-top:12px;margin-bottom:0;">Vai abrir uma janela com o link pra você copiar ou mandar no WhatsApp. A pessoa abre, cria a senha e já entra na sua loja, só com o que você marcou.</div>
       </div>
 
       <div class="panel">
@@ -726,7 +856,7 @@ tr:hover td{background:rgba(255,255,255,0.02);}
       <div class="panel" style="max-width:400px;">
         <h3><i class="fa-solid fa-gear"></i> Dias de operação por semana</h3>
         <div class="field">
-          <label>Quantos dias a loja abre por semana</label>
+          <label for="cfg-dias">Quantos dias a loja abre por semana</label>
           <input type="number" min="1" max="7" id="cfg-dias" value="6">
         </div>
         <button class="btn-add" id="btn-save-config"><i class="fa-solid fa-check"></i> Salvar</button>
@@ -738,6 +868,21 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 
 <div id="toast" class="toast hidden"></div>
 
+<dialog id="dlg-editar" class="dlg" aria-labelledby="ed-titulo">
+  <form id="form-editar" novalidate>
+    <h3 id="ed-titulo"></h3>
+    <div class="field"><label for="ed-valor">Valor (R$)</label><input type="text" inputmode="decimal" id="ed-valor" autocomplete="off"></div>
+    <div class="field"><label for="ed-data">Data</label><input type="date" id="ed-data"></div>
+    <div class="field" id="ed-campo-cat"><label for="ed-categoria">Categoria</label><select id="ed-categoria"></select></div>
+    <div class="field"><label for="ed-desc" id="ed-rotulo-desc">Descrição</label><input type="text" id="ed-desc" autocomplete="off"></div>
+    <div class="error-msg" id="ed-erro" role="alert"></div>
+    <div class="dlg-acoes">
+      <button type="button" class="btn-sec" id="ed-cancelar">Cancelar</button>
+      <button type="submit" class="btn-add" id="ed-salvar"><i class="fa-solid fa-check"></i> Salvar</button>
+    </div>
+  </form>
+</dialog>
+
 <button class="fab hidden" id="fab-lancar" aria-label="Lançamento rápido"><i class="fa-solid fa-plus"></i></button>
 <div class="sheet-bg hidden" id="sheet-lancar">
   <div class="sheet" role="dialog" aria-label="Lançamento rápido">
@@ -745,9 +890,9 @@ tr:hover td{background:rgba(255,255,255,0.02);}
       <button type="button" data-tipo="despesa" class="saida"><i class="fa-solid fa-arrow-down"></i> Despesa</button>
       <button type="button" data-tipo="deposito" class="entrada"><i class="fa-solid fa-arrow-up"></i> Depósito</button>
     </div>
-    <input class="sheet-valor" id="rap-valor" type="text" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off">
+    <input class="sheet-valor" id="rap-valor" type="text" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off" aria-label="Valor">
     <div class="chips" id="rap-cats"></div>
-    <input type="text" id="rap-desc" list="rap-sugestoes" placeholder="Descrição (opcional)" autocomplete="off">
+    <input type="text" id="rap-desc" list="rap-sugestoes" placeholder="Descrição (opcional)" autocomplete="off" aria-label="Descrição">
     <datalist id="rap-sugestoes"></datalist>
     <button class="btn-add" id="rap-salvar"><i class="fa-solid fa-check"></i> Salvar · hoje</button>
   </div>
@@ -764,12 +909,16 @@ if ('serviceWorker' in navigator) {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import {
-  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut,
+  sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import {
-  getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc,
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, waitForPendingWrites, getDocFromCache,
+  collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc,
   query, orderBy, serverTimestamp, arrayUnion, setDoc, getDoc, where, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+import { periodo, deslocar, calcularResumo, explicarSaldo, sinais, textoParaIA } from "./resumo.js";
 
 // ============ CONFIGURAÇÃO DO FIREBASE ============
 // Troque pelos dados do SEU projeto (crie um novo, separado do PDV)
@@ -784,7 +933,9 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+// Guarda os dados e a fila de lançamentos neste aparelho: sem internet dá pra ver e lançar,
+// e o que ficou na fila sobe sozinho, na ordem, quando a internet volta (mesmo fechando o app).
+const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
 
 const CATS = {
   gasolina:"Gasolina", pessoal:"Pessoal", funcionarios:"Funcionários",
@@ -826,7 +977,149 @@ function toast(msg){
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.remove('hidden');
-  setTimeout(()=>t.classList.add('hidden'), 2800);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(()=>t.classList.add('hidden'), 2800);
+}
+// ============ GRAVAÇÃO E FILA SEM INTERNET ============
+const ESPERA_SERVIDOR_MS = 4000;
+const espera = ms => new Promise(ok=>setTimeout(ok, ms));
+// aba anônima antiga ou navegador sem IndexedDB: a fila ficaria só na memória, então não dá pra confiar nela
+const filaFunciona = new Promise(ok=>{
+  try{
+    const p = indexedDB.open('dp-teste');
+    p.onsuccess = ()=>{ p.result.close(); ok(true); };
+    p.onerror = ()=> ok(false);
+  }catch(e){ ok(false); }
+});
+
+// Toda gravação passa aqui: trava o botão (dois toques não lançam duas vezes) e avisa se não salvou.
+// Devolve 'salvo' (o servidor confirmou), 'fila' (guardado aqui, sobe depois) ou false.
+// precisaInternet: convites, usuários e cadastro, que não podem esperar na fila.
+async function gravar(btn, fn, {precisaInternet = false} = {}){
+  if(btn) btn.disabled = true; // antes de qualquer espera, senão o segundo toque passa
+  if(!navigator.onLine && (precisaInternet || !await filaFunciona)){
+    if(btn) btn.disabled = false;
+    toast(precisaInternet ? 'Isso precisa de internet. Tente de novo quando voltar' : 'Sem internet: não foi salvo. Tente de novo quando voltar');
+    return false;
+  }
+  let naFila = false;
+  const recusou = e=>{
+    console.warn('Não salvou', e.code || e);
+    if(naFila) avisarRecusa();
+    else{ ultimaRecusa = Date.now(); toast('Não deu pra salvar. Tente de novo'); }
+    return false;
+  };
+  try{
+    const marca = {};
+    enviosAbertos.add(marca);
+    const envio = Promise.resolve().then(fn).then(()=>'salvo', recusou).finally(()=>{ enviosAbertos.delete(marca); atualizarFaixa(); });
+    if(precisaInternet) return await envio;
+    const res = await Promise.race([envio, espera(navigator.onLine ? ESPERA_SERVIDOR_MS : 300).then(()=>'fila')]);
+    if(res === 'fila'){ naFila = true; navigator.storage?.persist?.(); atualizarFaixa(); }
+    return res;
+  }finally{ if(btn) btn.disabled = false; }
+}
+let recusas = 0, ultimaRecusa = 0;
+const recusouAgora = ()=> Date.now() - ultimaRecusa < 10000; // a mesma recusa chega por dois caminhos
+function avisarRecusa(){
+  recusas++;
+  const balao = document.getElementById('balao-rede');
+  if(balao.dataset.estado === 'ok'){ balao.dataset.estado = ''; balao.className = 'balao-rede hidden'; } // não diz "tudo enviado" junto com a recusa
+  const jaAvisou = recusouAgora();
+  ultimaRecusa = Date.now();
+  if(!jaAvisou) avisar('Tem lançamento que não foi aceito', 'Estava guardado esperando a internet, mas o servidor recusou na hora de enviar. Confira os últimos lançamentos e faça de novo o que faltar.');
+}
+// O que está na fila fica anotado no aparelho. Ao reabrir, o servidor pode recusar antes de o app
+// estar ouvindo, e o lançamento sumiria calado: a anotação mostra o que faltou chegar.
+const chaveFila = ()=> 'dp-fila-' + currentUser.uid;
+function lerAnotados(){ try{ return JSON.parse(localStorage.getItem(chaveFila())) || {}; }catch(e){ return {}; } }
+function anotar(col, ids){
+  const a = lerAnotados();
+  if(!ids.length && !a[col]) return;
+  if(ids.length) a[col] = ids; else delete a[col];
+  try{ Object.keys(a).length ? localStorage.setItem(chaveFila(), JSON.stringify(a)) : localStorage.removeItem(chaveFila()); }catch(e){}
+}
+// excluído por mim: sumir da lista é o esperado
+function esquecer(col, id){ anotar(col, (lerAnotados()[col] || []).filter(x=>x!==id)); }
+function conferirAnotados(col, snap){
+  const antes = lerAnotados()[col] || [];
+  if(snap.metadata.fromCache || snap.metadata.hasPendingWrites){
+    const naFila = snap.docs.filter(d=>d.metadata.hasPendingWrites).map(d=>d.id);
+    anotar(col, [...new Set([...antes, ...naFila])]);
+    return;
+  }
+  const chegaram = new Set(snap.docs.map(d=>d.id));
+  anotar(col, []);
+  if(antes.some(id=>!chegaram.has(id))) setTimeout(()=>{ if(!recusouAgora()) avisarRecusa(); }, 1000);
+}
+const avisarSalvo = (res, msg) => toast(res === 'fila' ? msg + '. Guardado aqui, sobe quando a internet voltar' : msg);
+
+// faixa no topo: sem internet, enviando a fila, tudo enviado
+let enviandoFila = false;
+const enviosAbertos = new Set(); // quem só lança, sem ver o histórico, não enxerga os itens marcados
+let enviandoDesde = null;
+let sobrouFila = false;
+const temFila = ()=> Promise.race([waitForPendingWrites(db).then(()=>false, ()=>false), espera(400).then(()=>true)]);
+function pendentes(){
+  const marcados = ['depositos','despesas','fixas','emprestimos'].reduce((n,k)=> n + state[k].filter(x=>x.pendente).length, 0);
+  return Math.max(marcados, enviosAbertos.size, sobrouFila ? 1 : 0);
+}
+let lote = 0, ultimoN = 0, ultimaBaixa = 0, relogioBalao = null, fechaBalao = null;
+function atualizarFaixa(){
+  const el = document.getElementById('balao-rede');
+  const n = currentUser ? pendentes() : 0, online = navigator.onLine;
+  if(n > ultimoN) lote += n - ultimoN;
+  if(n < ultimoN) ultimaBaixa = Date.now();
+  const terminou = ultimoN > 0 && n === 0 && el.dataset.estado;
+  if(!n) lote = 0;
+  ultimoN = n;
+  let estado = '', icone = '', titulo = '', sub = '';
+  if(!online || !n) enviandoDesde = null;
+  else if(!enviandoDesde) enviandoDesde = ultimaBaixa = Date.now();
+  if(currentUser && !online){
+    estado = 'fora'; icone = 'fa-plug-circle-xmark'; titulo = 'Sem internet';
+    sub = n ? `${n} ${n === 1 ? 'guardado, sobe sozinho' : 'guardados, sobem sozinhos'}` : 'Pode lançar, fica guardado aqui';
+  }else if(n && Date.now() - enviandoDesde > 2000){ // lançamento normal não faz o balão piscar
+    if(Date.now() - ultimaBaixa > 8000){ estado = 'fora'; icone = 'fa-hourglass-half'; titulo = 'Esperando a internet'; sub = `Falta${n === 1 ? '' : 'm'} ${n}, continua de onde parou`; }
+    else{ estado = 'enviando'; icone = 'fa-cloud-arrow-up'; titulo = `Enviando ${Math.max(1, lote - n + 1)} de ${lote}`; sub = 'Na ordem, um depois do outro'; }
+  }else if(terminou && recusas === recusasNoEnvio){ estado = 'ok'; icone = 'fa-circle-check'; titulo = 'Tudo enviado'; }
+  clearTimeout(relogioBalao);
+  if(n && online) relogioBalao = setTimeout(atualizarFaixa, 1000);
+  if(!estado && el.dataset.estado === 'ok') return; // deixa o "tudo enviado" sumir no tempo dele
+  clearTimeout(fechaBalao);
+  if(estado === 'ok') fechaBalao = setTimeout(()=>{ el.dataset.estado = ''; el.className = 'balao-rede hidden'; }, 3000);
+  if(n) recusasNoEnvio = recusas;
+  el.dataset.estado = estado;
+  el.className = 'balao-rede' + (estado ? ' ' + estado : ' hidden');
+  const html = `<i class="fa-solid ${icone}"></i><span><b>${titulo}</b>${sub ? `<small>${sub}</small>` : ''}</span>`;
+  if(estado && el.innerHTML !== html) el.innerHTML = html;
+}
+let recusasNoEnvio = 0;
+async function enviarFila(){
+  atualizarFaixa();
+  if(enviandoFila || !currentUser) return;
+  enviandoFila = true;
+  sobrouFila = await temFila();
+  atualizarFaixa();
+  try{ await waitForPendingWrites(db); }catch(e){} // só rejeita quando troca de usuário
+  enviandoFila = false;
+  sobrouFila = false;
+  atualizarFaixa();
+}
+window.addEventListener('offline', atualizarFaixa);
+window.addEventListener('online', enviarFila);
+// no iPhone o aviso de "voltou" se perde com o app em segundo plano
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) enviarFila(); });
+
+// lê do servidor; sem internet (ou com ela travada) usa o que está guardado no aparelho
+async function lerDoc(ref){
+  const guardado = ()=> getDocFromCache(ref).catch(()=>getDoc(ref));
+  if(!navigator.onLine) return guardado();
+  return Promise.race([getDoc(ref), espera(5000).then(guardado)]);
+}
+function avisar(titulo, texto){
+  if(!window.Swal){ alert(titulo + '\n' + texto); return; }
+  Swal.fire({customClass:{popup:'dp-swal'}, icon:'info', title:titulo, text:texto, confirmButtonText:'Entendi'});
 }
 let ocultarValores = localStorage.getItem('dp-ocultar-valores') === '1';
 
@@ -854,6 +1147,13 @@ function parseValor(str){
 function esc(v){
   return String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+// pega ano digitado errado (2062), que bagunçava os meses
+const dataValida = d => d >= '2015-01-01' && d <= (new Date().getFullYear()+1) + '-12-31';
+// id dentro de onclick="..."
+const arg = v => esc(JSON.stringify(String(v)));
+const nomeCat = c => esc(CATS[c] || c || 'Sem categoria');
+const limitar = (v, min, max, padrao) => Math.min(max, Math.max(min, parseInt(v) || padrao));
+const icPendente = x => x.pendente ? '<i class="fa-solid fa-clock pendente-icone" title="Esperando a internet pra enviar"></i>' : '';
 function autor(){ return (currentUser && (currentUser.email||currentUser.uid)) || null; }
 
 // ============ AUTH ============
@@ -866,35 +1166,109 @@ function traduzErro(code){
     'auth/wrong-password':'E-mail ou senha inválidos',
     'auth/user-not-found':'E-mail ou senha inválidos',
     'auth/too-many-requests':'Muitas tentativas, aguarde um pouco',
+    'auth/network-request-failed':'Sem conexão, confira a internet',
   };
   return mapa[code] || 'Não deu pra continuar, tenta de novo';
+}
+
+// ============ LINK DE CONVITE ============
+// O ADM copia o link (#convite=e-mail) na janela do convite e manda pra pessoa.
+// O link só leva a pessoa até a tela certa: quem decide loja e permissões é o convite gravado pelo ADM.
+const urlBase = ()=> location.origin + location.pathname.replace(/index\.html$/, '');
+const linkConvite = email => urlBase() + '#convite=' + encodeURIComponent(email);
+
+function lerConviteDaUrl(){
+  const m = location.hash.match(/^#convite=(.+)$/);
+  if(!m) return null;
+  try{ return {email: decodeURIComponent(m[1]).trim().toLowerCase()}; }
+  catch(e){ return null; }
+}
+let conviteUrl = lerConviteDaUrl();
+let entrouPeloForm = false;            // a sessão veio do formulário, não de um login que já estava aberto
+
+function limparConviteUrl(){
+  conviteUrl = null;
+  modoCadastro = false;
+  history.replaceState(null, '', location.pathname);
+}
+window.addEventListener('hashchange', ()=>{ if(/^#convite=/.test(location.hash)) location.reload(); });
+
+function pintarLogin(){
+  const $ = id=>document.getElementById(id);
+  const aviso = $('convite-aviso');
+  aviso.classList.toggle('hidden', !conviteUrl);
+  if(conviteUrl){
+    aviso.textContent = modoCadastro
+      ? 'Você foi convidado! Crie uma senha pra entrar na loja.'
+      : 'Você foi convidado! Entre com a senha que você já usa aqui.';
+  }
+  const email = $('login-email');
+  email.readOnly = !!conviteUrl;
+  if(email.readOnly) email.value = conviteUrl.email;
+  $('label-senha').textContent = conviteUrl && modoCadastro ? 'Crie sua senha (mínimo 6)' : 'Senha';
+  $('login-senha').autocomplete = modoCadastro ? 'new-password' : 'current-password';
+  $('btn-login').textContent = conviteUrl ? 'Entrar na loja' : modoCadastro ? 'Criar conta' : 'Entrar';
+  $('link-esqueci').classList.toggle('hidden', modoCadastro);
+  $('toggle-mode-text').textContent = modoCadastro ? 'Já tem conta?' : 'Ainda não tem conta?';
+  $('toggle-mode-link').textContent = modoCadastro ? 'Entrar' : 'Criar conta';
 }
 
 document.getElementById('toggle-mode-link').addEventListener('click', (e)=>{
   e.preventDefault();
   modoCadastro = !modoCadastro;
-  document.getElementById('btn-login').textContent = modoCadastro ? 'Criar conta' : 'Entrar';
-  document.getElementById('toggle-mode-text').textContent = modoCadastro ? 'Já tem conta?' : 'Ainda não tem conta?';
-  document.getElementById('toggle-mode-link').textContent = modoCadastro ? 'Entrar' : 'Criar conta';
   document.getElementById('login-error').textContent = '';
+  pintarLogin();
 });
 
 document.getElementById('btn-login').addEventListener('click', async ()=>{
-  const email = document.getElementById('login-email').value.trim();
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
   const senha = document.getElementById('login-senha').value;
   const errEl = document.getElementById('login-error');
+  const btn = document.getElementById('btn-login');
   errEl.textContent = '';
+  btn.disabled = true;
+  entrouPeloForm = true;
   try{
     if(modoCadastro){
       await createUserWithEmailAndPassword(auth, email, senha);
     }else{
       await signInWithEmailAndPassword(auth, email, senha);
     }
+    document.getElementById('login-senha').value = '';
   }catch(e){
+    entrouPeloForm = false;
     errEl.textContent = traduzErro(e.code);
+    if(conviteUrl && e.code === 'auth/email-already-in-use'){
+      modoCadastro = false;
+      pintarLogin();
+      errEl.textContent = 'Esse e-mail já tem conta. Digite a senha dela pra entrar na loja';
+    }
+  }finally{
+    btn.disabled = false;
   }
 });
-document.getElementById('btn-logout').addEventListener('click', ()=> signOut(auth));
+['login-email','login-senha'].forEach(id=>document.getElementById(id).addEventListener('keydown', e=>{
+  if(e.key === 'Enter') document.getElementById('btn-login').click();
+}));
+document.getElementById('btn-logout').addEventListener('click', async ()=>{
+  if(await temFila() && !confirm('Tem lançamento esperando a internet. Se sair agora, ele só sobe quando você entrar de novo neste aparelho. Sair mesmo assim?')) return;
+  signOut(auth);
+});
+document.getElementById('link-esqueci').addEventListener('click', async e=>{
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const errEl = document.getElementById('login-error');
+  errEl.textContent = '';
+  if(!email){ errEl.textContent = 'Digite seu e-mail ali em cima e toque de novo'; return; }
+  try{
+    auth.languageCode = 'pt-BR';
+    await sendPasswordResetEmail(auth, email);
+  }catch(err){
+    if(err.code !== 'auth/user-not-found'){ errEl.textContent = traduzErro(err.code); return; }
+  }
+  // mesma resposta com ou sem conta, pra ninguém descobrir quem usa o sistema
+  avisar('Confira seu e-mail', `Se ${email} tiver conta aqui, chega um link pra criar uma senha nova. Olhe também no spam.`);
+});
 
 document.getElementById('btn-toggle-valores').addEventListener('click', ()=>{
   ocultarValores = !ocultarValores;
@@ -905,43 +1279,93 @@ document.getElementById('btn-toggle-valores').addEventListener('click', ()=>{
   if(currentUser) renderAll();
 });
 
-document.getElementById('btn-onboarding').addEventListener('click', async ()=>{
+document.getElementById('btn-onboarding').addEventListener('click', async ev=>{
+  const btn = ev.currentTarget;
   const nome = document.getElementById('onb-nome').value.trim();
   const nomeNegocio = document.getElementById('onb-negocio').value.trim();
-  const diasAbertosPorSemana = parseInt(document.getElementById('onb-dias').value) || 6;
+  const diasAbertosPorSemana = limitar(document.getElementById('onb-dias').value, 1, 7, 6);
   const errEl = document.getElementById('onboarding-error');
   if(!nome || !nomeNegocio){ errEl.textContent = 'Preencha seu nome e o nome do negócio'; return; }
   const perfil = {nome, nomeNegocio, diasAbertosPorSemana, criadoEm: serverTimestamp()};
-  await setDoc(doc(db,'usuarios', currentUser.uid), perfil);
+  if(!await gravar(btn, ()=>setDoc(doc(db,'usuarios', currentUser.uid), perfil), {precisaInternet:true})) return;
   state.perfil = perfil;
   state.config.diasAbertosPorSemana = diasAbertosPorSemana;
+  pularNovidades();
   abrirApp();
+  marcarEmailComLoja(currentUser);
   toast('Bem-vindo(a), ' + nome + '!');
 });
 
+modoCadastro = !!conviteUrl;
+pintarLogin();
+
+// abriu um convite num navegador que já estava logado em outra conta: pergunta antes de trocar
+async function perguntarTrocaDeConta(user){
+  const texto = `Você está logado como ${user.email}, e este link é um convite pra ${conviteUrl.email}.`;
+  if(!window.Swal) return confirm(texto + ' Sair da conta atual e aceitar o convite?');
+  const res = await Swal.fire({
+    customClass:{popup:'dp-swal'}, icon:'question', title:'Aceitar o convite?',
+    text: texto + ' Pra aceitar, é preciso sair da conta atual.',
+    showCancelButton:true, confirmButtonText:'Sair e aceitar', cancelButtonText:'Continuar na minha conta',
+    allowOutsideClick:false
+  });
+  return res.isConfirmed;
+}
+
 onAuthStateChanged(auth, async (user)=>{
+  if(user && !entrouPeloForm && conviteUrl && conviteUrl.email !== (user.email||'').toLowerCase()){
+    const aceitou = await perguntarTrocaDeConta(user);
+    if(auth.currentUser?.uid !== user.uid) return; // a conta mudou com a pergunta aberta
+    if(aceitou){ await signOut(auth); return; }
+    limparConviteUrl();
+  }
   if(user){
+    const trocou = ()=> auth.currentUser?.uid !== user.uid; // saiu ou entrou em outra conta durante uma espera
+    if(trocou()) return;
+    stopListeners();
+    if(unsubMembro){ unsubMembro(); unsubMembro = null; }
     currentUser = user;
     lojaUid = user.uid;
     permissoes = null;
     document.getElementById('login-screen').classList.add('hidden');
     const perfilRef = doc(db,'usuarios', user.uid);
-    const perfilSnap = await getDoc(perfilRef);
+    let perfilSnap;
+    try{ perfilSnap = await lerDoc(perfilRef); }
+    catch(e){ if(trocou()) return; // abriu sem internet: avisa em vez de ficar com a tela vazia, e continua sozinho quando voltar
+      telaSemConexao();
+      return;
+    }
+    if(trocou()) return;
     let perfil = perfilSnap.exists() ? perfilSnap.data() : null;
+    const veioDeConvite = !!conviteUrl;
+    let aceitou = false;
 
     // conta nova ou de membro: verifica se tem convite pendente pra este e-mail
     // (ADM com loja própria nunca é puxado pra outra loja)
-    if(!perfil || perfil.donoUid){
+    if((!perfil || perfil.donoUid) && navigator.onLine){
       try{
-        if(await aceitarConvite(user)){
-          perfil = (await getDoc(perfilRef)).data();
+        aceitou = await aceitarConvite(user);
+        if(aceitou) perfil = (await getDoc(perfilRef)).data();
+        if(trocou()) return;
+        if(aceitou){
+          pularNovidades();
           toast('Bem-vindo(a), ' + perfil.nome + '!');
         }
       }catch(e){
+        if(trocou()) return;
         bloquearAcesso('Não deu pra entrar na loja que te convidou. Avise o administrador.');
         return;
       }
     }
+
+    if(veioDeConvite && !aceitou){
+      if(!perfil){
+        bloquearAcesso('Não achei convite valendo pra este e-mail. Peça pro administrador enviar de novo');
+        return;
+      }
+      if(!perfil.donoUid) avisar('Esse e-mail já tem loja própria', 'Por isso o convite não foi aceito. Peça pro administrador convidar outro e-mail seu.');
+    }
+    if(veioDeConvite) limparConviteUrl();
 
     if(!perfil){
       document.getElementById('onboarding-screen').classList.remove('hidden');
@@ -951,9 +1375,14 @@ onAuthStateChanged(auth, async (user)=>{
       state.perfil = perfil;
       state.config.diasAbertosPorSemana = state.perfil.diasAbertosPorSemana || 6;
       abrirApp();
+      marcarEmailComLoja(user);
     }
   }else{
     currentUser = null;
+    enviosAbertos.clear();
+    atualizarFaixa();
+    entrouPeloForm = false;
+    pintarLogin();
     stopListeners();
     if(unsubMembro){ unsubMembro(); unsubMembro = null; }
     lojaUid = null;
@@ -961,6 +1390,9 @@ onAuthStateChanged(auth, async (user)=>{
     state.depositos = []; state.despesas = []; state.fixas = []; state.emprestimos = [];
     state.membros = []; state.convites = []; state.perfil = null;
     document.getElementById('app').classList.add('hidden');
+    document.getElementById('fab-lancar').classList.add('hidden');
+    fecharRapido();
+    document.getElementById('dlg-editar').close();
     document.getElementById('onboarding-screen').classList.add('hidden');
     document.getElementById('login-screen').classList.remove('hidden');
   }
@@ -974,6 +1406,24 @@ function abrirApp(){
   document.getElementById('btn-toggle-valores').title = ocultarValores ? 'Mostrar valores' : 'Ocultar valores';
   aplicarPermissoes();
   startListeners();
+  mostrarNovidades();
+  enviarFila();
+}
+
+// Marca que este e-mail já tem loja própria, pra outra loja ser avisada antes de convidar.
+// Guarda só a marca, sem nome nem dados da loja. Se falhar, tenta de novo na próxima abertura.
+async function marcarEmailComLoja(user){
+  const email = (user.email || '').toLowerCase();
+  const chave = 'dp-email-com-loja-' + user.uid;
+  if(!email || localStorage.getItem(chave) === email) return;
+  try{
+    await setDoc(doc(db,'emailsComLoja', email), {criadoEm: serverTimestamp()});
+    localStorage.setItem(chave, email);
+  }catch(e){ console.warn('Não marcou o e-mail como dono de loja', e.code); }
+}
+async function emailTemLoja(email){
+  try{ return (await getDoc(doc(db,'emailsComLoja', email))).exists(); }
+  catch(e){ console.warn('Não deu pra conferir se o e-mail tem loja', e.code); return false; }
 }
 
 // aceita o convite (convites/{email}) criando o vínculo na loja do ADM — tudo numa gravação só
@@ -995,28 +1445,40 @@ async function aceitarConvite(user){
   return true;
 }
 
+function telaSemConexao(){
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-error').textContent = 'Sem conexão. Você continua logado: quando a internet voltar, o app abre sozinho.';
+  window.addEventListener('online', ()=>location.reload(), {once:true});
+  if(navigator.onLine) setTimeout(()=>location.reload(), 15000); // conectado, mas sem chegar no servidor
+}
+
 // membro: ouve o próprio vínculo pra aplicar na hora qualquer mudança de permissão ou bloqueio
 function entrarComoMembro(perfil){
-  const donoUid = perfil.donoUid;
+  const donoUid = perfil.donoUid, meuUid = currentUser.uid;
   let primeira = true;
-  unsubMembro = onSnapshot(doc(db,'usuarios',donoUid,'membros',currentUser.uid), async snap=>{
-    if(!snap.exists()){
-      bloquearAcesso('Seu acesso a esta loja foi removido pelo administrador');
+  let anteriores = null;
+  setTimeout(()=>{ if(primeira && auth.currentUser?.uid === meuUid) telaSemConexao(); }, 10000);
+  unsubMembro = onSnapshot(doc(db,'usuarios',donoUid,'membros',currentUser.uid), {includeMetadataChanges:true}, async snap=>{
+    const ativo = snap.exists() && snap.data().ativo === true;
+    // o que está guardado no aparelho pode estar velho: só quem diz que o acesso acabou é o servidor
+    if(!ativo && snap.metadata.fromCache && (navigator.onLine || !snap.exists())) return;
+    if(!ativo){
+      bloquearAcesso(snap.exists() ? 'Seu acesso a esta loja foi bloqueado pelo administrador' : 'Seu acesso a esta loja foi removido pelo administrador');
       return;
     }
-    if(snap.data().ativo !== true){
-      bloquearAcesso('Seu acesso a esta loja foi bloqueado pelo administrador');
-      return;
-    }
-    permissoes = snap.data().permissoes || {};
+    const novas = JSON.stringify(snap.data().permissoes || {});
+    if(novas === anteriores) return;
+    anteriores = novas;
+    permissoes = JSON.parse(novas);
     if(primeira){
       primeira = false;
       lojaUid = donoUid;
       let dono = {};
       try{
-        const donoSnap = await getDoc(doc(db,'usuarios',donoUid));
+        const donoSnap = await lerDoc(doc(db,'usuarios',donoUid));
         if(donoSnap.exists()) dono = donoSnap.data();
       }catch(e){}
+      if(auth.currentUser?.uid !== meuUid) return;
       state.perfil = {...perfil, nomeNegocio: dono.nomeNegocio || ''};
       state.config.diasAbertosPorSemana = dono.diasAbertosPorSemana || 6;
       abrirApp();
@@ -1082,9 +1544,34 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
 });
 
 // ============ LISTENERS FIRESTORE ============
+let diaNaTela = null;
+function datasDeHoje(){
+  diaNaTela = todayStr();
+  ['dep-data','desp-data','emp-data'].forEach(id=>{ document.getElementById(id).value = diaNaTela; });
+}
+// app que ficou aberto de um dia pro outro: sem isto, o lançamento saía com a data de ontem
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden || !diaNaTela || !currentUser || diaNaTela === todayStr()) return;
+  datasDeHoje();
+  renderAll();
+});
+
 function stopListeners(){
   unsubs.forEach(u=>u());
   unsubs = [];
+}
+
+// valor sempre número e data sempre texto: um registro torto não quebra a tela nem as contas
+function arrumar(x){
+  x.valor = Number(x.valor) || 0;
+  if('data' in x) x.data = String(x.data || '');
+  if(Array.isArray(x.devolucoes)){
+    x.devolucoes = x.devolucoes.map(d=>({...d, valor: Number(d.valor) || 0}));
+    // o status sai da soma, não do que foi gravado: dois aparelhos sem internet, ou a devolução que
+    // sumia na versão antiga, deixavam "quitado" ou "aberto" errado
+    x.status = centavos(x.devolucoes.reduce((s,d)=>s+d.valor,0)) >= x.valor ? 'quitado' : 'aberto';
+  }
+  return x;
 }
 
 function startListeners(){
@@ -1093,9 +1580,13 @@ function startListeners(){
   // só ouve as coleções que o usuário pode ler (ADM lê tudo)
   const ouvir = (chave, ref)=>{
     if(!podeLer(chave)){ state[chave] = []; return; }
-    unsubs.push(onSnapshot(ref, snap=>{
-      state[chave] = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    unsubs.push(onSnapshot(ref, {includeMetadataChanges:true}, snap=>{
+      conferirAnotados(chave, snap);
+      // só mudou "veio do cache / veio do servidor": nada pra redesenhar
+      if(state[chave].length && !snap.docChanges({includeMetadataChanges:true}).length) return;
+      state[chave] = snap.docs.map(d=>arrumar({...d.data(), id:d.id, pendente:d.metadata.hasPendingWrites}));
       renderAll();
+      atualizarFaixa();
     }, err=>console.warn('Sem acesso a '+chave, err.code)));
   };
   ouvir('depositos', query(collection(db,'usuarios',uid,'depositos'), orderBy('data','desc')));
@@ -1118,99 +1609,116 @@ function startListeners(){
   }
 
   document.getElementById('cfg-dias').value = state.config.diasAbertosPorSemana || 6;
-  ['dep-data','desp-data','emp-data'].forEach(id=>{
-    document.getElementById(id).value = todayStr();
-  });
+  datasDeHoje();
   renderAll();
   renderUsuarios();
 }
 
 // ============ DEPOSITOS ============
-document.getElementById('btn-add-deposito').addEventListener('click', async ()=>{
+document.getElementById('btn-add-deposito').addEventListener('click', async ev=>{
+  const btn = ev.currentTarget;
   const valor = parseValor(document.getElementById('dep-valor').value);
   const data = document.getElementById('dep-data').value;
   const descricao = document.getElementById('dep-desc').value.trim();
   if(!valor || valor<=0 || !data){ toast('Preencha valor e data'); return; }
-  await addDoc(collection(db,'usuarios',lojaUid,'depositos'), {valor, data, descricao, criadoEm: serverTimestamp(), criadoPor: autor()});
+  if(!dataValida(data)){ toast('Confira o ano da data'); return; }
+  const res = await gravar(btn, ()=>addDoc(collection(db,'usuarios',lojaUid,'depositos'), {valor, data, descricao, criadoEm: serverTimestamp(), criadoPor: autor()}));
+  if(!res) return;
   document.getElementById('dep-valor').value='';
   document.getElementById('dep-desc').value='';
-  toast('Depósito registrado');
+  avisarSalvo(res, 'Depósito registrado');
 });
 
 async function excluirDeposito(id){
   if(!confirm('Excluir este depósito?')) return;
-  await deleteDoc(doc(db,'usuarios',lojaUid,'depositos', id));
+  if(!await gravar(null, ()=>deleteDoc(doc(db,'usuarios',lojaUid,'depositos', id)))) return;
+  esquecer('depositos', id);
 }
 
 // ============ DESPESAS FIXAS ============
-document.getElementById('btn-add-fixa').addEventListener('click', async ()=>{
+document.getElementById('btn-add-fixa').addEventListener('click', async ev=>{
+  const btn = ev.currentTarget;
   const nome = document.getElementById('fixa-nome').value.trim();
   const valor = parseValor(document.getElementById('fixa-valor').value);
   const diaVencimento = parseInt(document.getElementById('fixa-dia').value) || null;
   const categoria = document.getElementById('fixa-categoria').value;
   if(!nome || !valor || valor<=0){ toast('Preencha nome e valor'); return; }
-  await addDoc(collection(db,'usuarios',lojaUid,'despesasFixas'), {nome, valor, diaVencimento, categoria, ativa:true, criadoPor: autor()});
+  if(diaVencimento && (diaVencimento<1 || diaVencimento>31)){ toast('O dia de vencimento vai de 1 a 31'); return; }
+  const res = await gravar(btn, ()=>addDoc(collection(db,'usuarios',lojaUid,'despesasFixas'), {nome, valor, diaVencimento, categoria, ativa:true, criadoPor: autor()}));
+  if(!res) return;
   document.getElementById('fixa-nome').value='';
   document.getElementById('fixa-valor').value='';
   document.getElementById('fixa-dia').value='';
-  toast('Despesa fixa cadastrada');
+  avisarSalvo(res, 'Despesa fixa cadastrada');
 });
 
 async function toggleFixa(id, ativa){
-  await updateDoc(doc(db,'usuarios',lojaUid,'despesasFixas', id), {ativa: !ativa});
+  if(!await gravar(null, ()=>updateDoc(doc(db,'usuarios',lojaUid,'despesasFixas', id), {ativa: !ativa}))) return;
 }
 async function excluirFixa(id){
   if(!confirm('Excluir esta despesa fixa?')) return;
-  await deleteDoc(doc(db,'usuarios',lojaUid,'despesasFixas', id));
+  if(!await gravar(null, ()=>deleteDoc(doc(db,'usuarios',lojaUid,'despesasFixas', id)))) return;
+  esquecer('despesasFixas', id);
 }
 
 // ============ DESPESAS VARIAVEIS ============
-document.getElementById('btn-add-despesa').addEventListener('click', async ()=>{
+document.getElementById('btn-add-despesa').addEventListener('click', async ev=>{
+  const btn = ev.currentTarget;
   const valor = parseValor(document.getElementById('desp-valor').value);
   const data = document.getElementById('desp-data').value;
   const categoria = document.getElementById('desp-categoria').value;
   const descricao = document.getElementById('desp-desc').value.trim();
   if(!valor || valor<=0 || !data){ toast('Preencha valor e data'); return; }
-  await addDoc(collection(db,'usuarios',lojaUid,'despesas'), {valor, data, categoria, descricao, criadoEm: serverTimestamp(), criadoPor: autor()});
+  if(!dataValida(data)){ toast('Confira o ano da data'); return; }
+  const res = await gravar(btn, ()=>addDoc(collection(db,'usuarios',lojaUid,'despesas'), {valor, data, categoria, descricao, criadoEm: serverTimestamp(), criadoPor: autor()}));
+  if(!res) return;
   document.getElementById('desp-valor').value='';
   document.getElementById('desp-desc').value='';
-  toast('Despesa registrada');
+  avisarSalvo(res, 'Despesa registrada');
 });
 
 async function excluirDespesa(id){
   if(!confirm('Excluir esta despesa?')) return;
-  await deleteDoc(doc(db,'usuarios',lojaUid,'despesas', id));
+  if(!await gravar(null, ()=>deleteDoc(doc(db,'usuarios',lojaUid,'despesas', id)))) return;
+  esquecer('despesas', id);
 }
 
 // ============ EMPRESTIMOS ============
-document.getElementById('btn-add-emprestimo').addEventListener('click', async ()=>{
+document.getElementById('btn-add-emprestimo').addEventListener('click', async ev=>{
+  const btn = ev.currentTarget;
   const valor = parseValor(document.getElementById('emp-valor').value);
   const data = document.getElementById('emp-data').value;
   const motivo = document.getElementById('emp-motivo').value.trim();
   if(!valor || valor<=0 || !data){ toast('Preencha valor e data'); return; }
-  await addDoc(collection(db,'usuarios',lojaUid,'emprestimos'), {valor, data, motivo, status:'aberto', devolucoes:[], criadoEm: serverTimestamp(), criadoPor: autor()});
+  if(!dataValida(data)){ toast('Confira o ano da data'); return; }
+  const res = await gravar(btn, ()=>addDoc(collection(db,'usuarios',lojaUid,'emprestimos'), {valor, data, motivo, status:'aberto', devolucoes:[], criadoEm: serverTimestamp(), criadoPor: autor()}));
+  if(!res) return;
   document.getElementById('emp-valor').value='';
   document.getElementById('emp-motivo').value='';
-  toast('Empréstimo registrado');
+  avisarSalvo(res, 'Empréstimo registrado');
 });
 
-async function registrarDevolucao(id, valorTotal, jaDevolvido){
-  const restante = valorTotal - jaDevolvido;
-  const valorStr = prompt('Valor devolvido agora (restante: '+fmtMoney(restante)+')', restante.toFixed(2));
+async function registrarDevolucao(id){
+  const emp = state.emprestimos.find(x=>x.id===id); if(!emp) return;
+  const restante = centavos(emp.valor - (emp.devolucoes||[]).reduce((a,d)=>a+d.valor,0));
+  const valorStr = prompt('Valor devolvido agora (restante: '+fmtMoney(restante)+')', restante.toFixed(2).replace('.',','));
   if(!valorStr) return;
   const valor = parseValor(valorStr);
-  if(!valor || valor<=0) return;
-  const novoTotal = jaDevolvido + valor;
-  const status = novoTotal >= valorTotal ? 'quitado' : 'aberto';
-  await updateDoc(doc(db,'usuarios',lojaUid,'emprestimos', id), {
-    devolucoes: arrayUnion({valor, data: todayStr(), por: autor()}),
+  if(!valor || valor<=0){ toast('Valor inválido'); return; }
+  if(valor > restante){ toast('É mais do que falta devolver'); return; }
+  const status = centavos(restante - valor) <= 0 ? 'quitado' : 'aberto';
+  // "em" deixa cada devolução única: o arrayUnion descarta itens iguais, e a segunda do mesmo valor no dia sumia
+  const res = await gravar(null, ()=>updateDoc(doc(db,'usuarios',lojaUid,'emprestimos', id), {
+    devolucoes: arrayUnion({valor, data: todayStr(), por: autor(), em: Date.now()}),
     status
-  });
-  toast(status==='quitado' ? 'Empréstimo quitado!' : 'Devolução registrada');
+  }));
+  if(!res) return;
+  avisarSalvo(res, status==='quitado' ? 'Empréstimo quitado' : 'Devolução registrada');
 }
 async function excluirEmprestimo(id){
   if(!confirm('Excluir este empréstimo?')) return;
-  await deleteDoc(doc(db,'usuarios',lojaUid,'emprestimos', id));
+  if(!await gravar(null, ()=>deleteDoc(doc(db,'usuarios',lojaUid,'emprestimos', id)))) return;
+  esquecer('emprestimos', id);
 }
 
 // ============ LANÇAMENTO RÁPIDO ============
@@ -1238,6 +1746,16 @@ function abrirRapido(){
   document.getElementById('sheet-lancar').classList.remove('hidden');
   setTimeout(()=>document.getElementById('rap-valor').focus(), 50);
 }
+// o teclado do iPhone cobre o que fica preso embaixo: a folha acompanha a parte visível da tela
+if(window.visualViewport){
+  const ajustar = ()=>{
+    const el = document.getElementById('sheet-lancar');
+    el.style.top = visualViewport.offsetTop + 'px';
+    el.style.height = visualViewport.height + 'px';
+  };
+  visualViewport.addEventListener('resize', ajustar);
+  visualViewport.addEventListener('scroll', ajustar);
+}
 function fecharRapido(){ document.getElementById('sheet-lancar').classList.add('hidden'); }
 document.getElementById('fab-lancar').addEventListener('click', abrirRapido);
 document.getElementById('sheet-lancar').addEventListener('click', e=>{
@@ -1253,19 +1771,126 @@ document.getElementById('rap-salvar').addEventListener('click', async ()=>{
   if(!valor || valor<=0){ toast('Digite o valor'); return; }
   const descricao = document.getElementById('rap-desc').value.trim();
   const base = {valor, data: todayStr(), descricao, criadoEm: serverTimestamp(), criadoPor: autor()};
-  const btn = document.getElementById('rap-salvar'); btn.disabled = true;
-  try{
-    if(rap.tipo==='despesa'){
-      await addDoc(collection(db,'usuarios',lojaUid,'despesas'), {...base, categoria: rap.cat});
-      toast(`Despesa de ${fmtMoney(valor)} lançada`);
-    }else{
-      await addDoc(collection(db,'usuarios',lojaUid,'depositos'), base);
-      toast(`Depósito de ${fmtMoney(valor)} lançado`);
-    }
-    fecharRapido();
-  }catch(err){ toast('Não deu pra salvar. Tente de novo.'); }
-  finally{ btn.disabled = false; }
+  const despesa = rap.tipo==='despesa';
+  const res = await gravar(document.getElementById('rap-salvar'), ()=>
+    addDoc(collection(db,'usuarios',lojaUid, despesa ? 'despesas' : 'depositos'), despesa ? {...base, categoria: rap.cat} : base));
+  if(!res) return;
+  avisarSalvo(res, despesa ? `Despesa de ${fmtMoney(valor)} lançada` : `Depósito de ${fmtMoney(valor)} lançado`);
+  fecharRapido();
 });
+
+// ============ RESUMO PRA IA ============
+let resumoTipo = 'mes';
+let resumoRef = todayStr(); // qualquer dia dentro do período escolhido
+
+function dadosResumo(){
+  return {depositos: state.depositos, despesas: state.despesas, fixas: state.fixas, emprestimos: state.emprestimos,
+          diasAbertos: state.config.diasAbertosPorSemana || 6, categorias: CATS};
+}
+function renderResumoIA(){
+  if(!pode('dashboard')) return;
+  const hoje = todayStr();
+  const r = calcularResumo(dadosResumo(), resumoTipo, resumoRef, hoje);
+  document.querySelectorAll('#resumo-tipos .chip').forEach(b=>b.classList.toggle('on', b.dataset.tipo === resumoTipo));
+  document.getElementById('resumo-nome').innerHTML = esc(r.p.nome) + (r.parcial ? '<small>ainda aberto, até hoje</small>' : '');
+  document.getElementById('resumo-depois').disabled = r.p.fim >= hoje;
+  ['resumo-copiar','resumo-baixar','resumo-enviar'].forEach(id=>{ document.getElementById(id).disabled = !r.atual.temDados; });
+
+  const el = document.getElementById('resumo-previa');
+  if(!r.atual.temDados){ el.innerHTML = '<div class="empty">Sem lançamentos neste período</div>'; return; }
+  const s = sinais(r, fmtMoney);
+  const linha = (cls, icone)=> t=>`<div class="${cls}"><i class="fa-solid ${icone}"></i><span>${esc(t)}</span></div>`;
+  el.innerHTML = `<div class="balanco-grid">
+      <div class="balanco-item entrada"><div class="balanco-label">Entrou</div><div class="balanco-valor">${fmtMoney(r.atual.entrou)}</div></div>
+      <div class="balanco-item saida"><div class="balanco-label">Saiu</div><div class="balanco-valor">${fmtMoney(r.atual.saiu)}</div></div>
+    </div>
+    <div class="resumo-sinais">${s.bom.map(linha('bom','fa-circle-check')).join('')}${s.atencao.map(linha('atencao','fa-triangle-exclamation')).join('')}</div>`;
+}
+function montarResumo(){
+  const dados = dadosResumo();
+  const r = calcularResumo(dados, resumoTipo, resumoRef, todayStr());
+  const descricoes = document.getElementById('resumo-descricoes').checked;
+  const nome = resumoTipo === 'ano' ? r.p.ini.slice(0,4) : resumoTipo === 'mes' ? r.p.ini.slice(0,7) : 'semana-' + r.p.ini;
+  return {texto: textoParaIA(dados, r, {descricoes}), arquivo: `dinheiro-de-pinga-resumo-${nome}.txt`};
+}
+// \uFEFF no começo: sem ele o Bloco de Notas antigo troca os acentos
+const arquivoResumo = m => new File(['\uFEFF' + m.texto], m.arquivo, {type:'text/plain;charset=utf-8'});
+
+document.querySelectorAll('#resumo-tipos .chip').forEach(b=>b.addEventListener('click', ()=>{
+  resumoTipo = b.dataset.tipo;
+  resumoRef = todayStr();
+  renderResumoIA();
+}));
+document.getElementById('resumo-antes').addEventListener('click', ()=>{ resumoRef = deslocar(resumoTipo, resumoRef, -1); renderResumoIA(); });
+document.getElementById('resumo-depois').addEventListener('click', ()=>{ resumoRef = deslocar(resumoTipo, resumoRef, 1); renderResumoIA(); });
+document.getElementById('resumo-copiar').addEventListener('click', async ()=>{
+  try{
+    await navigator.clipboard.writeText(montarResumo().texto);
+    toast('Copiado! Agora cole na conversa com a IA');
+  }catch(e){ toast('Não deu pra copiar, use o Baixar TXT'); }
+});
+document.getElementById('resumo-baixar').addEventListener('click', ()=>{
+  const arq = arquivoResumo(montarResumo());
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(arq);
+  a.download = arq.name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+});
+// no celular: manda o arquivo direto pro app da IA
+if(navigator.canShare && navigator.canShare({files:[new File(['a'], 'a.txt', {type:'text/plain'})]})){
+  document.getElementById('resumo-enviar').classList.remove('hidden');
+}
+document.getElementById('resumo-enviar').addEventListener('click', async ()=>{
+  try{ await navigator.share({files:[arquivoResumo(montarResumo())], title:'Resumo do Dinheiro de Pinga'}); }
+  catch(e){ if(e.name !== 'AbortError') toast('Não deu pra compartilhar, use o Copiar'); }
+});
+
+// ============ NOVIDADES DA ATUALIZAÇÃO ============
+// A cada atualização: troque a versão e os itens. Abre 1 vez por dia, em 3 dias de uso, em cada aparelho.
+// quem: 'adm' = só o dono; 'dashboard' = quem vê o dashboard; sem quem = todo mundo.
+const NOVIDADES = {
+  versao: '2026-12-16',
+  itens: [
+    {icone:'fa-wifi', titulo:'Funciona sem internet', texto:'Pode lançar normal. Fica guardado no aparelho e sobe sozinho, na ordem, quando a internet voltar.'},
+    {icone:'fa-wand-magic-sparkles', quem:'dashboard', titulo:'Resumo pra IA', texto:'No Dashboard, gere o resumo da semana, do mês ou do ano e mande pro ChatGPT, Claude ou Gemini analisar.'},
+    {icone:'fa-scale-balanced', quem:'dashboard', titulo:'Sobra e comparação justa', texto:'O Balanço mostra o que veio do mês passado. E os gastos são comparados com o normal de cada dia da semana.'},
+    {icone:'fa-bell', quem:'dashboard', titulo:'Conta atrasada não some mais', texto:'Conta fixa vencida continua no Dashboard até você tocar em pagar.'},
+    {icone:'fa-link', quem:'adm', titulo:'Convite por link', texto:'Crie o convite em Usuários e mande o link no WhatsApp. Se o e-mail já tiver loja própria, o sistema avisa na hora.'},
+    {icone:'fa-pen', titulo:'Editar e senha', texto:'Editar ficou numa janela só e troca até a categoria. Esqueceu a senha? Peça uma nova na tela de entrar.'},
+    {icone:'fa-mobile-screen', titulo:'Melhor no celular', texto:'O histórico mostra valor e botões sem precisar arrastar a tela pro lado.'},
+  ]
+};
+const NOVIDADES_DIAS = 3;
+const chaveNovidades = ()=> 'dp-novidades-' + currentUser.uid;
+function lerNovidades(){
+  try{
+    const v = JSON.parse(localStorage.getItem(chaveNovidades()));
+    if(v && v.versao === NOVIDADES.versao && Array.isArray(v.dias)) return v;
+  }catch(e){}
+  return {versao: NOVIDADES.versao, dias: []};
+}
+function gravarNovidades(v){ try{ localStorage.setItem(chaveNovidades(), JSON.stringify(v)); }catch(e){} }
+// conta que acabou de nascer não tem o que comparar com a versão antiga
+function pularNovidades(){ gravarNovidades({versao: NOVIDADES.versao, dias: Array(NOVIDADES_DIAS).fill('conta nova')}); }
+
+function mostrarNovidades(){
+  if(!window.Swal || Swal.isVisible() || !currentUser || document.getElementById('app').classList.contains('hidden')) return;
+  const visto = lerNovidades(), hoje = todayStr();
+  if(visto.dias.length >= NOVIDADES_DIAS || visto.dias.includes(hoje)) return;
+  const itens = NOVIDADES.itens.filter(i=> !i.quem || (i.quem === 'adm' ? souAdm() : pode(i.quem)));
+  if(!itens.length) return;
+  visto.dias.push(hoje);
+  gravarNovidades(visto);
+  Swal.fire({
+    customClass:{popup:'dp-swal'},
+    title:'Novidades no Dinheiro de Pinga',
+    html:`<div class="nov-lista">${itens.map(i=>`<div><i class="fa-solid ${i.icone}"></i><p><b>${esc(i.titulo)}</b><span>${esc(i.texto)}</span></p></div>`).join('')}</div>`,
+    confirmButtonText:'Entendi'
+  });
+}
+// app instalado costuma ficar aberto de um dia pro outro
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) mostrarNovidades(); });
 
 // ============ EXPORTAR CSV ============
 document.getElementById('btn-exportar-csv').addEventListener('click', ()=>{
@@ -1280,7 +1905,8 @@ document.getElementById('btn-exportar-csv').addEventListener('click', ()=>{
     (e.devolucoes||[]).filter(dv=>doMes(dv.data)).forEach(dv=>linhas.push([dv.data,'Devolução','',e.motivo||'',dv.valor,dv.por||'']));
   });
   linhas.sort((a,b)=>a[0].localeCompare(b[0]));
-  const cel = v=> typeof v==='number' ? v.toFixed(2).replace('.',',') : '"'+String(v).replace(/"/g,'""')+'"';
+  // texto que começa com = + - @ viraria fórmula no Excel: o apóstrofo deixa como texto
+  const cel = v=> typeof v==='number' ? v.toFixed(2).replace('.',',') : '"'+String(v).replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g,'""')+'"';
   const csv = '\ufeff' + [['Data','Tipo','Categoria','Descrição','Valor','Lançado por'], ...linhas].map(l=>l.map(cel).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
@@ -1290,34 +1916,60 @@ document.getElementById('btn-exportar-csv').addEventListener('click', ()=>{
 });
 
 // ============ EDITAR LANÇAMENTOS ============
-async function editarLancamento(colecao, id){
-  const mapa = {depositos:['depositos','descricao','Descrição'], despesas:['despesas','descricao','Descrição'], emprestimos:['emprestimos','motivo','Motivo']};
-  const [chave, campoTxt, rotulo] = mapa[colecao];
-  const item = state[chave].find(x=>x.id===id); if(!item) return;
-  const vStr = prompt('Valor (R$)', item.valor.toFixed(2).replace('.',','));
-  if(vStr===null) return;
-  const valor = parseValor(vStr);
-  if(!valor || valor<=0){ toast('Valor inválido'); return; }
-  const data = prompt('Data (AAAA-MM-DD)', item.data||todayStr());
-  if(data===null) return;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(data)){ toast('Data inválida'); return; }
-  const txt = prompt(rotulo, item[campoTxt]||'');
-  if(txt===null) return;
-  const upd = {valor, data, [campoTxt]: txt.trim(), editadoEm: serverTimestamp(), editadoPor: autor()};
+let editando = null; // {colecao, id}
+function editarLancamento(colecao, id){
+  const item = state[colecao].find(x=>x.id===id); if(!item) return;
+  const $ = x=>document.getElementById(x);
+  editando = {colecao, id};
+  const despesa = colecao === 'despesas';
+  $('ed-titulo').textContent = {depositos:'Editar depósito', despesas:'Editar despesa', emprestimos:'Editar empréstimo'}[colecao];
+  $('ed-valor').value = item.valor.toFixed(2).replace('.',',');
+  $('ed-data').value = item.data || todayStr();
+  $('ed-campo-cat').classList.toggle('hidden', !despesa);
+  if(despesa){
+    // categoria antiga que não existe mais continua na lista, senão salvar trocaria sem querer
+    const cats = CATS[item.categoria] ? Object.keys(CATS) : [item.categoria, ...Object.keys(CATS)];
+    $('ed-categoria').innerHTML = cats.map(c=>`<option value="${esc(c)}">${nomeCat(c)}</option>`).join('');
+    $('ed-categoria').value = item.categoria;
+  }
+  $('ed-rotulo-desc').textContent = colecao === 'emprestimos' ? 'Motivo' : 'Descrição';
+  $('ed-desc').value = (colecao === 'emprestimos' ? item.motivo : item.descricao) || '';
+  $('dlg-editar').showModal();
+}
+document.getElementById('ed-cancelar').addEventListener('click', ()=>document.getElementById('dlg-editar').close());
+document.getElementById('form-editar').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const $ = x=>document.getElementById(x);
+  const {colecao, id} = editando;
+  const item = state[colecao].find(x=>x.id===id);
+  const erro = txt=>{ $('ed-erro').textContent = txt; };
+  erro('');
+  if(!item){ erro('Este lançamento foi excluído em outro aparelho'); return; }
+  const valor = parseValor($('ed-valor').value);
+  const data = $('ed-data').value;
+  if(!valor || valor<=0 || !data){ erro('Preencha valor e data'); return; }
+  if(!dataValida(data)){ erro('Confira o ano da data'); return; }
+  const upd = {valor, data, [colecao==='emprestimos' ? 'motivo' : 'descricao']: $('ed-desc').value.trim(), editadoEm: serverTimestamp(), editadoPor: autor()};
+  if(colecao==='despesas') upd.categoria = $('ed-categoria').value;
   if(colecao==='emprestimos'){
-    const dev = (item.devolucoes||[]).reduce((a,d)=>a+d.valor,0);
+    const dev = Math.round((item.devolucoes||[]).reduce((a,d)=>a+d.valor,0)*100)/100;
+    if(valor < dev){ erro(`Já devolveram ${fmtMoney(dev)}, o valor não pode ser menor`); return; }
     upd.status = dev >= valor ? 'quitado' : 'aberto';
   }
-  await updateDoc(doc(db,'usuarios',lojaUid,colecao,id), upd);
-  toast('Lançamento atualizado');
-}
+  const res = await gravar($('ed-salvar'), ()=>updateDoc(doc(db,'usuarios',lojaUid,colecao,id), upd));
+  if(!res){ erro('Não deu pra salvar. Tente de novo'); return; }
+  $('dlg-editar').close();
+  avisarSalvo(res, 'Lançamento atualizado');
+});
 window.editarLancamento = editarLancamento;
 window.pagarFixa = pagarFixa;
 
 // ============ CONFIG ============
-document.getElementById('btn-save-config').addEventListener('click', async ()=>{
-  const dias = parseInt(document.getElementById('cfg-dias').value) || 6;
-  await updateDoc(doc(db,'usuarios',currentUser.uid), {diasAbertosPorSemana: dias});
+document.getElementById('btn-save-config').addEventListener('click', async ev=>{
+  const btn = ev.currentTarget;
+  const dias = limitar(document.getElementById('cfg-dias').value, 1, 7, 6);
+  document.getElementById('cfg-dias').value = dias;
+  if(!await gravar(btn, ()=>updateDoc(doc(db,'usuarios',currentUser.uid), {diasAbertosPorSemana: dias}), {precisaInternet:true})) return;
   state.config.diasAbertosPorSemana = dias;
   toast('Configuração salva');
   renderAll();
@@ -1369,8 +2021,54 @@ permsNovoEl.addEventListener('change', e=>{
   if(e.target.matches('input[type=checkbox]')) ajustarPermGrid(e.target);
 });
 
-document.getElementById('btn-add-convite').addEventListener('click', async ()=>{
+function resumoPermissoes(p){
+  p = p || {};
+  const itens = SECOES_PERM.map(([s,l])=>{
+    const acoes = ACOES_PERM.filter(([a])=> p[s] && p[s][a]).map(([,n])=>n.toLowerCase());
+    return acoes.length ? `${l}: ${acoes.join(', ')}` : null;
+  }).filter(Boolean);
+  if(p.dashboard) itens.push('Dashboard e saldo');
+  return itens.join(' · ');
+}
+
+// janela com o link do convite, pra copiar ou mandar no WhatsApp
+function abrirJanelaConvite(c, novo){
+  const link = linkConvite(c.email);
+  if(!window.Swal){ prompt('Copie o link e mande pra ' + c.nome, link); return; }
+  const loja = state.perfil && state.perfil.nomeNegocio;
+  const msg = `Oi, ${c.nome}! Você foi convidado pra acessar ${loja ? loja + ' no ' : 'o '}Dinheiro de Pinga. Abra o link, crie sua senha e pronto:\n${link}`;
+  Swal.fire({
+    customClass:{popup:'dp-swal'},
+    title: novo ? 'Convite criado!' : 'Link do convite',
+    html: `<div class="conv-dica">Mande este link pra <b>${esc(c.nome)}</b> (${esc(c.email)}):</div>
+      <input class="conv-link" id="conv-link" readonly value="${esc(link)}" aria-label="Link do convite">
+      <div class="conv-acoes">
+        <button type="button" id="conv-copiar"><i class="fa-solid fa-copy"></i> Copiar link</button>
+        <a class="whats" href="https://wa.me/?text=${esc(encodeURIComponent(msg))}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+      </div>
+      <div class="conv-perms">A pessoa abre, cria a senha e entra podendo:<br>${esc(resumoPermissoes(c.permissoes))}</div>`,
+    confirmButtonText:'Pronto',
+    didOpen: ()=>{
+      const campo = document.getElementById('conv-link');
+      campo.addEventListener('focus', ()=>campo.select());
+      document.getElementById('conv-copiar').addEventListener('click', async ev=>{
+        const b = ev.currentTarget;
+        try{ await navigator.clipboard.writeText(link); }
+        catch(e){ campo.select(); document.execCommand('copy'); }
+        b.innerHTML = '<i class="fa-solid fa-check"></i> Copiado';
+      });
+    }
+  });
+}
+function verConvite(id){
+  const c = state.convites.find(x=>x.id===id);
+  if(c) abrirJanelaConvite(c, false);
+}
+
+document.getElementById('btn-add-convite').addEventListener('click', async (ev)=>{
   if(!souAdm()) return;
+  if(!navigator.onLine){ toast('Criar convite precisa de internet'); return; }
+  const btn = ev.currentTarget;
   const nome = document.getElementById('membro-nome').value.trim();
   const email = document.getElementById('membro-email').value.trim().toLowerCase();
   const permissoesNovo = lerPermGrid(permsNovoEl);
@@ -1379,18 +2077,26 @@ document.getElementById('btn-add-convite').addEventListener('click', async ()=>{
   if(email === (currentUser.email || '').toLowerCase()){ toast('Esse é o seu próprio e-mail'); return; }
   if(state.membros.some(m=>m.email === email)){ toast('Esse e-mail já é usuário da loja'); return; }
   if(!temAlgumaPermissao(permissoesNovo)){ toast('Marque pelo menos uma permissão'); return; }
+  btn.disabled = true;
+  if(await emailTemLoja(email)){
+    btn.disabled = false;
+    avisar('Esse e-mail já tem loja própria', `${email} já é dono de uma loja aqui, então não consegue entrar na sua. Nenhum convite foi criado: use outro e-mail dessa pessoa.`);
+    return;
+  }
   try{
     await setDoc(doc(db,'convites', email), {
       email, nome, donoUid: currentUser.uid, permissoes: permissoesNovo, criadoEm: serverTimestamp()
     });
   }catch(e){
     toast('Não deu pra criar o convite. Esse e-mail pode ter convite de outra loja');
+    btn.disabled = false;
     return;
   }
   document.getElementById('membro-nome').value = '';
   document.getElementById('membro-email').value = '';
   permsNovoEl.innerHTML = permGridHtml(null);
-  toast('Convite criado para ' + email);
+  btn.disabled = false;
+  abrirJanelaConvite({email, nome, permissoes: permissoesNovo}, true);
 });
 
 function renderUsuarios(){
@@ -1408,11 +2114,12 @@ function renderUsuarios(){
     let status, acoes;
     if(it.tipo === 'convite'){
       status = '<span class="tag pendente">convite pendente</span>';
-      acoes = `<button class="icon-btn" onclick="cancelarConvite('${it.id}')"><i class="fa-solid fa-xmark"></i> cancelar</button>`;
+      acoes = `<button class="icon-btn quit" onclick="verConvite(${arg(it.id)})"><i class="fa-solid fa-link"></i> link</button>
+        <button class="icon-btn" onclick="cancelarConvite(${arg(it.id)})"><i class="fa-solid fa-xmark"></i> cancelar</button>`;
     }else{
       status = `<span class="tag ${it.ativo ? 'entrada' : 'saida'}">${it.ativo ? 'ativo' : 'bloqueado'}</span>`;
-      acoes = `<button class="icon-btn quit" onclick="toggleMembro('${it.id}', ${!!it.ativo})"><i class="fa-solid ${it.ativo ? 'fa-lock' : 'fa-lock-open'}"></i> ${it.ativo ? 'bloquear' : 'desbloquear'}</button>
-        <button class="icon-btn" onclick="excluirMembro('${it.id}')"><i class="fa-solid fa-trash"></i></button>`;
+      acoes = `<button class="icon-btn quit" onclick="toggleMembro(${arg(it.id)}, ${!!it.ativo})"><i class="fa-solid ${it.ativo ? 'fa-lock' : 'fa-lock-open'}"></i> ${it.ativo ? 'bloquear' : 'desbloquear'}</button>
+        <button class="icon-btn" aria-label="Excluir" title="Excluir" onclick="excluirMembro(${arg(it.id)})"><i class="fa-solid fa-trash"></i></button>`;
     }
     return `<div class="membro-item" data-tipo="${it.tipo}" data-id="${it.id}">
       <div class="membro-head">
@@ -1429,6 +2136,7 @@ document.getElementById('lista-membros').addEventListener('change', async e=>{
   if(!e.target.matches('input[type=checkbox]') || !souAdm()) return;
   const item = e.target.closest('.membro-item');
   if(!item) return;
+  if(!navigator.onLine){ toast('Mudar permissão precisa de internet'); renderUsuarios(); return; }
   ajustarPermGrid(e.target);
   const ref = item.dataset.tipo === 'convite'
     ? doc(db,'convites', item.dataset.id)
@@ -1442,17 +2150,17 @@ document.getElementById('lista-membros').addEventListener('change', async e=>{
 });
 
 async function toggleMembro(id, ativo){
-  await updateDoc(doc(db,'usuarios',currentUser.uid,'membros', id), {ativo: !ativo});
+  if(!await gravar(null, ()=>updateDoc(doc(db,'usuarios',currentUser.uid,'membros', id), {ativo: !ativo}), {precisaInternet:true})) return;
   toast(ativo ? 'Usuário bloqueado' : 'Usuário desbloqueado');
 }
 async function excluirMembro(id){
   if(!confirm('Remover este usuário da loja? Pra só pausar o acesso, use "bloquear".')) return;
-  await deleteDoc(doc(db,'usuarios',currentUser.uid,'membros', id));
+  if(!await gravar(null, ()=>deleteDoc(doc(db,'usuarios',currentUser.uid,'membros', id)), {precisaInternet:true})) return;
   toast('Usuário removido');
 }
 async function cancelarConvite(id){
   if(!confirm('Cancelar este convite?')) return;
-  await deleteDoc(doc(db,'convites', id));
+  if(!await gravar(null, ()=>deleteDoc(doc(db,'convites', id)), {precisaInternet:true})) return;
   toast('Convite cancelado');
 }
 
@@ -1464,22 +2172,35 @@ window.excluirDespesa = excluirDespesa;
 window.registrarDevolucao = registrarDevolucao;
 window.excluirEmprestimo = excluirEmprestimo;
 window.toggleMembro = toggleMembro;
+window.verConvite = verConvite;
 window.excluirMembro = excluirMembro;
 window.cancelarConvite = cancelarConvite;
 
 // ============ CÁLCULOS ============
-function proximoVencimento(diaVencimento){
-  if(!diaVencimento) return null;
+// mês (AAAA-MM) que falta pagar. O mês passado só conta se a conta vinha sendo paga pelo botão:
+// conta cadastrada agora, ou que a pessoa lança na mão, não aparece devendo mês antigo.
+function mesPendente(f){
+  const hoje = todayStr(), atual = mesAno(hoje, 0), passado = mesAno(hoje, -1);
+  if(fixaPagaNoMes(f.id, atual)) return mesAno(hoje, 1);
+  if(!fixaPagaNoMes(f.id, passado) && fixaPagaNoMes(f.id, mesAno(hoje, -2))) return passado;
+  return atual;
+}
+// vencimento que ainda falta pagar (negativo = atrasada)
+function proximoVencimento(f){
+  if(!f.diaVencimento) return null;
   const hoje = new Date();
   hoje.setHours(0,0,0,0);
+  const [ano, mes] = mesPendente(f).split('-').map(Number);
   // dia 31 em mês de 30 dias (ou fevereiro) vence no último dia do mês
-  const venc = (ano, mes)=> new Date(ano, mes, Math.min(diaVencimento, new Date(ano, mes+1, 0).getDate()));
-  let candidato = venc(hoje.getFullYear(), hoje.getMonth());
-  if(candidato < hoje){
-    candidato = venc(hoje.getFullYear(), hoje.getMonth()+1);
-  }
-  const diffDias = Math.round((candidato - hoje) / 86400000);
-  return {data: candidato, diffDias};
+  const venc = m => new Date(ano, m, Math.min(f.diaVencimento, new Date(ano, m+1, 0).getDate()));
+  let data = venc(mes-1);
+  // quem não enxerga as despesas não sabe se foi paga, então não vê "atrasada"
+  if(!podeLer('despesas') && data < hoje) data = venc(mes);
+  return {data, diffDias: Math.round((data - hoje) / 86400000)};
+}
+function textoVencimento(dd){
+  if(dd < 0) return dd === -1 ? 'venceu ontem' : `venceu há ${-dd} dias`;
+  return dd === 0 ? 'vence hoje' : dd === 1 ? 'vence amanhã' : `vence em ${dd} dias`;
 }
 
 function fixaPagaNoMes(fixaId, mes){
@@ -1487,17 +2208,19 @@ function fixaPagaNoMes(fixaId, mes){
 }
 async function pagarFixa(id){
   const f = state.fixas.find(x=>x.id===id); if(!f) return;
-  const mes = todayStr().slice(0,7);
-  if(fixaPagaNoMes(id, mes)){ toast('Essa conta já foi paga este mês'); return; }
-  const vStr = prompt(`Valor pago de "${f.nome}"`, f.valor.toFixed(2).replace('.',','));
+  const mes = mesPendente(f), atual = todayStr().slice(0,7);
+  if(mes > atual){ toast('Essa conta já foi paga este mês'); return; }
+  const vStr = prompt(`Valor pago de "${f.nome}"${mes < atual ? ` (conta de ${nomeMesCurto(mes)})` : ''}`, f.valor.toFixed(2).replace('.',','));
   if(vStr===null) return;
   const valor = parseValor(vStr);
   if(!valor || valor<=0){ toast('Valor inválido'); return; }
-  await addDoc(collection(db,'usuarios',lojaUid,'despesas'), {
+  // id por conta e mês: dois aparelhos sem internet pagando a mesma conta geram um lançamento só
+  const res = await gravar(null, ()=>setDoc(doc(db,'usuarios',lojaUid,'despesas', `fixa-${id}-${mes}`), {
     valor, data: todayStr(), categoria: f.categoria||'outros', descricao: 'Conta fixa: '+f.nome,
     fixaId: id, mesRef: mes, criadoEm: serverTimestamp(), criadoPor: autor()
-  });
-  toast('Conta marcada como paga e lançada nas despesas');
+  }));
+  if(!res) return;
+  avisarSalvo(res, 'Conta paga e lançada nas despesas');
 }
 
 function inicioSemana(){
@@ -1509,12 +2232,14 @@ function inicioSemana(){
   return dataLocalStr(seg);
 }
 
+const centavos = v => Math.round(v*100)/100 || 0; // o "|| 0" evita o -0, que vira "-R$ 0,00"
+
 function calcular(){
   const totalDepositos = state.depositos.reduce((s,d)=>s+d.valor,0);
   const totalDespesas = state.despesas.reduce((s,d)=>s+d.valor,0);
   const totalEmprestado = state.emprestimos.reduce((s,e)=>s+e.valor,0);
   const totalDevolvido = state.emprestimos.reduce((s,e)=>s + (e.devolucoes||[]).reduce((a,d)=>a+d.valor,0), 0);
-  const saldoAtual = totalDepositos - totalDespesas - totalEmprestado + totalDevolvido;
+  const saldoAtual = centavos(totalDepositos - totalDespesas - totalEmprestado + totalDevolvido);
 
   const fixasAtivas = state.fixas.filter(f=>f.ativa);
   const necessidadeMensal = fixasAtivas.reduce((s,f)=>s+f.valor,0);
@@ -1526,19 +2251,18 @@ function calcular(){
   const hoje = todayStr();
   const segunda = inicioSemana();
   const depositadoHoje = state.depositos.filter(d=>d.data===hoje).reduce((s,d)=>s+d.valor,0);
-  const depositadoSemana = state.depositos.filter(d=>d.data>=segunda).reduce((s,d)=>s+d.valor,0);
+  const depositadoSemana = state.depositos.filter(d=>d.data>=segunda && d.data<=hoje).reduce((s,d)=>s+d.valor,0);
 
-  // fixas vencendo nos próximos 7 dias, com base no dia de vencimento cadastrado
+  // fixas atrasadas ou vencendo nos próximos 7 dias, com base no dia de vencimento cadastrado
   const mesAtualStr = hoje.slice(0,7);
   const fixasVencendo = fixasAtivas
-    .filter(f=>!fixaPagaNoMes(f.id, mesAtualStr))
-    .map(f=>({...f, prox: proximoVencimento(f.diaVencimento)}))
+    .map(f=>({...f, prox: proximoVencimento(f)}))
     .filter(f=>f.prox && f.prox.diffDias<=7)
     .sort((a,b)=>a.prox.diffDias-b.prox.diffDias);
   const totalFixasVencendo = fixasVencendo.reduce((s,f)=>s+f.valor,0);
 
   const depositadoMes = state.depositos.filter(d=>d.data && d.data.slice(0,7)===mesAtualStr).reduce((s,d)=>s+d.valor,0);
-  const faltaMes = necessidadeMensal - depositadoMes;
+  const faltaMes = centavos(necessidadeMensal - depositadoMes);
   return {depositadoMes, faltaMes, totalDepositos, totalDespesas, totalEmprestado, totalDevolvido, saldoAtual,
           necessidadeMensal, necessidadeSemanal, necessidadeDiaria, fixasAtivas, diasAbertos,
           depositadoHoje, depositadoSemana, fixasVencendo, totalFixasVencendo};
@@ -1556,7 +2280,7 @@ function mesesComDespesas(){
   state.despesas.forEach(d=>{
     if(d.data) meses.add(mesAno(d.data, 0));
   });
-  return [...meses].sort((a,b)=> b.localeCompare(a)).slice(0,6);
+  return [...meses].filter(m=>m <= mesAno(todayStr(), 12)).sort((a,b)=> b.localeCompare(a)).slice(0,24);
 }
 
 // meses (AAAA-MM) que têm qualquer movimento (depósito, despesa, empréstimo ou devolução), + o mês atual
@@ -1568,7 +2292,7 @@ function mesesComMovimento(){
     if(e.data) meses.add(mesAno(e.data, 0));
     (e.devolucoes||[]).forEach(dv=>{ if(dv.data) meses.add(mesAno(dv.data, 0)); });
   });
-  return [...meses].sort((a,b)=> b.localeCompare(a)).slice(0,6);
+  return [...meses].filter(m=>m <= mesAno(todayStr(), 12)).sort((a,b)=> b.localeCompare(a)).slice(0,24);
 }
 
 function nomeMesCurto(mesAnoStr){
@@ -1618,17 +2342,17 @@ function renderAll(){
   }
 
   document.getElementById('dash-contas-vencer').textContent = fmtMoney(c.totalFixasVencendo);
-  document.getElementById('dash-contas-vencer-count').textContent = `${c.fixasVencendo.length} conta(s)`;
-  document.getElementById('card-contas-vencer').className = 'card ' + (c.fixasVencendo.length>0 ? 'warn' : '');
+  const atrasadas = c.fixasVencendo.filter(f=>f.prox.diffDias<0).length;
+  document.getElementById('dash-contas-vencer-count').textContent = `${c.fixasVencendo.length} conta(s)` + (atrasadas ? `, ${atrasadas} atrasada(s)` : '');
+  document.getElementById('card-contas-vencer').className = 'card ' + (atrasadas ? 'alerta' : c.fixasVencendo.length>0 ? 'warn' : '');
 
   const painelVencendo = document.getElementById('panel-fixas-vencendo');
   const listaVencendo = document.getElementById('fixas-vencendo-lista');
   if(c.fixasVencendo.length>0){
     painelVencendo.style.display = '';
     listaVencendo.innerHTML = c.fixasVencendo.map(f=>{
-      const label = f.prox.diffDias===0 ? 'vence hoje' : f.prox.diffDias===1 ? 'vence amanhã' : `vence em ${f.prox.diffDias} dias`;
       return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px;">
-        <span>${esc(f.nome)} <span style="color:var(--text-muted)">· ${label}</span></span>
+        <span>${esc(f.nome)} <span style="color:var(${f.prox.diffDias<0 ? '--red' : '--text-muted'})">· ${textoVencimento(f.prox.diffDias)}</span></span>
         <span style="color:var(--gold)">${fmtMoney(f.valor)}</span>
       </div>`;
     }).join('');
@@ -1646,6 +2370,7 @@ function renderAll(){
   renderMapaGastos();
   renderComparativoMensal();
   renderBalanco();
+  renderResumoIA();
   renderDepositos();
   renderFixas();
   renderDespesas();
@@ -1661,9 +2386,11 @@ function renderMapaGastos(){
 
   const seletorEl = document.getElementById('mapa-mes-seletor');
   if(seletorEl){
+    const rolagem = seletorEl.scrollLeft;
     seletorEl.innerHTML = meses.map(m=>
       `<button type="button" class="mes-btn ${m===mapaMesSelecionado?'active':''}" data-mes="${m}">${nomeMesCurto(m)}</button>`
     ).join('');
+    seletorEl.scrollLeft = rolagem;
     seletorEl.querySelectorAll('.mes-btn').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         mapaMesSelecionado = btn.dataset.mes;
@@ -1689,7 +2416,7 @@ function renderMapaGastos(){
   el.innerHTML = entradas.map(([cat,val])=>{
     const pct = total>0 ? (val/total*100) : 0;
     return `<div class="bar-row">
-      <div class="bar-head"><span class="cat">${CATS[cat]||cat}</span><span class="val">${fmtMoney(val)} · ${pct.toFixed(0)}%</span></div>
+      <div class="bar-head"><span class="cat">${nomeCat(cat)}</span><span class="val">${fmtMoney(val)} · ${pct.toFixed(0)}%</span></div>
       <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
     </div>`;
   }).join('');
@@ -1703,9 +2430,11 @@ function renderBalanco(){
 
   const seletorEl = document.getElementById('balanco-mes-seletor');
   if(seletorEl){
+    const rolagem = seletorEl.scrollLeft;
     seletorEl.innerHTML = meses.map(m=>
       `<button type="button" class="mes-btn ${m===balancoMesSelecionado?'active':''}" data-mes="${m}">${nomeMesCurto(m)}</button>`
     ).join('');
+    seletorEl.scrollLeft = rolagem;
     seletorEl.querySelectorAll('.mes-btn').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         balancoMesSelecionado = btn.dataset.mes;
@@ -1714,90 +2443,41 @@ function renderBalanco(){
     });
   }
 
-  // totais do mês selecionado, seguindo a mesma regra de calcular(): depósitos − despesas − emprestado + devolvido
-  const totalDepositos = state.depositos
-    .filter(d=>d.data && mesAno(d.data,0)===balancoMesSelecionado)
-    .reduce((s,d)=>s+d.valor,0);
-  const totalDespesas = state.despesas
-    .filter(d=>d.data && mesAno(d.data,0)===balancoMesSelecionado)
-    .reduce((s,d)=>s+d.valor,0);
-  let totalEmprestado = 0, totalDevolvido = 0;
-  state.emprestimos.forEach(e=>{
-    if(e.data && mesAno(e.data,0)===balancoMesSelecionado) totalEmprestado += e.valor;
-    (e.devolucoes||[]).forEach(dv=>{
-      if(dv.data && mesAno(dv.data,0)===balancoMesSelecionado) totalDevolvido += dv.valor;
-    });
-  });
-  const totalSaiu = totalDespesas + totalEmprestado - totalDevolvido;
-  const diff = totalDepositos - totalSaiu;
-
-  document.getElementById('balanco-entrou').textContent = fmtMoney(totalDepositos);
-  document.getElementById('balanco-saiu').textContent = fmtMoney(totalSaiu);
-
+  const r = calcularResumo(dadosResumo(), 'mes', (balancoMesSelecionado || todayStr().slice(0,7)) + '-01', todayStr());
+  const por = (id, v)=>{ document.getElementById(id).textContent = fmtMoney(v); };
+  por('balanco-antes', r.saldoInicio);
+  por('balanco-entrou', r.atual.entrou);
+  por('balanco-saiu', r.atual.saiu);
+  por('balanco-ficou', r.saldoFim);
+  const saldo = explicarSaldo(r, fmtMoney);
   const pill = document.getElementById('balanco-pill');
-  const sinal = diff >= 0 ? '+ ' : '- ';
-  pill.textContent = sinal + fmtMoney(Math.abs(diff));
-  pill.className = 'meta-pill ' + (diff >= 0 ? 'bateu' : 'falta');
-
-  const legenda = document.getElementById('balanco-legenda');
-  legenda.textContent = diff >= 0 ? 'Entrou mais do que saiu' : 'Saiu mais do que entrou';
+  pill.textContent = saldo.ok ? 'ok' : 'confira';
+  pill.className = 'meta-pill ' + (saldo.ok ? 'bateu' : 'falta');
+  document.getElementById('balanco-legenda').textContent = saldo.texto;
 }
 
 function renderComparativoMensal(){
   const el = document.getElementById('comparativo-mensal');
-  if(state.despesas.length===0){
-    el.innerHTML = '<div class="empty">Sem despesas suficientes pra comparar ainda</div>';
-    return;
-  }
   const hoje = todayStr();
-  const mesAtual = mesAno(hoje, 0);
-  const mesAnterior = mesAno(hoje, -1);
-
-  const porCatAtual = {};
-  const porCatAnterior = {};
-  state.despesas.forEach(d=>{
-    const m = mesAno(d.data, 0);
-    if(m===mesAtual) porCatAtual[d.categoria] = (porCatAtual[d.categoria]||0) + d.valor;
-    if(m===mesAnterior) porCatAnterior[d.categoria] = (porCatAnterior[d.categoria]||0) + d.valor;
-  });
-
-  const categorias = [...new Set([...Object.keys(porCatAtual), ...Object.keys(porCatAnterior)])];
-  if(categorias.length===0){
-    el.innerHTML = '<div class="empty">Sem despesas neste mês ou no anterior pra comparar</div>';
-    return;
-  }
-  const maiorValor = Math.max(1, ...categorias.map(c=>Math.max(porCatAtual[c]||0, porCatAnterior[c]||0)));
-
-  categorias.sort((a,b)=>(porCatAtual[b]||0)-(porCatAtual[a]||0));
-
-  el.innerHTML = categorias.map(cat=>{
-    const atual = porCatAtual[cat]||0;
-    const anterior = porCatAnterior[cat]||0;
-    let deltaHtml = '<span class="delta zero">sem dado anterior</span>';
-    if(anterior>0){
-      const pct = ((atual-anterior)/anterior*100);
-      const cls = pct>1 ? 'up' : (pct<-1 ? 'down' : 'zero');
-      const sinal = pct>0 ? '+' : '';
-      deltaHtml = `<span class="delta ${cls}">${sinal}${pct.toFixed(0)}%</span>`;
-    }else if(atual>0){
-      deltaHtml = '<span class="delta up">novo</span>';
-    }
-    return `<div class="compare-row">
-      <div class="compare-head"><span class="cat">${CATS[cat]||cat}</span>${deltaHtml}</div>
-      <div class="compare-bars">
-        <div class="compare-bar-line">
-          <span class="bar-label">este mês</span>
-          <div class="bar-track"><div class="bar-fill atual" style="width:${(atual/maiorValor*100)}%"></div></div>
-          <span class="bar-val">${fmtMoney(atual)}</span>
-        </div>
-        <div class="compare-bar-line">
-          <span class="bar-label">mês passado</span>
-          <div class="bar-track"><div class="bar-fill anterior" style="width:${(anterior/maiorValor*100)}%"></div></div>
-          <span class="bar-val">${fmtMoney(anterior)}</span>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
+  const c = calcularResumo(dadosResumo(), 'mes', hoje, hoje).comparacao;
+  const linhas = (itens, rotulo, antes, subirEhBom)=>{
+    const maior = Math.max(1, ...itens.map(x=>Math.max(x.atual, x[antes])));
+    return itens.map(x=>{
+      const v = x.variacao;
+      const cor = v === null || Math.abs(v) < 1 ? 'zero' : (v > 0) === !!subirEhBom ? 'down' : 'up'; // "down" é verde
+      const selo = v === null ? (x.atual > 0 ? 'novo' : '') : (v > 0 ? '+' : '') + v.toFixed(0) + '%';
+      const barra = (nome, cls, valor)=>`<div class="compare-bar-line"><span class="bar-label">${nome}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${valor/maior*100}%"></div></div><span class="bar-val">${fmtMoney(valor)}</span></div>`;
+      return `<div class="compare-row"><div class="compare-head"><span class="cat">${esc(x.nome)}</span><span class="delta ${cor}">${selo}</span></div>
+        <div class="compare-bars">${barra('até agora','atual',x.atual)}${barra(rotulo,'anterior',x[antes])}</div></div>`;
+    }).join('');
+  };
+  const bloco = (titulo, html)=> html ? `<div class="compare-titulo">${titulo}</div>${html}` : '';
+  let dia = '';
+  if(!c.valida) dia = '<div class="empty">Precisa de 4 semanas de lançamentos pra saber o normal de cada dia</div>';
+  else if(c.cedo) dia = '<div class="empty">O mês começou agora. Com 5 dias já dá pra comparar sem injustiça</div>';
+  else dia = bloco('Entrou', linhas([c.depositos],'normal','normal',true)) + bloco('Gastos do dia a dia', linhas(c.dias,'normal','normal'));
+  el.innerHTML = dia + bloco('Contas fixas', linhas(c.contas,'mês passado','antes'))
+    + (c.contas.length && c.faltam.length ? `<div class="compare-nota">Ainda não pagas, fora da conta: ${esc(c.faltam.join(', '))}</div>` : '');
 }
 
 function renderDashExtras(){
@@ -1818,7 +2498,7 @@ function renderDashExtras(){
   const ultimosEl = document.getElementById('dash-ultimos');
   const todos = [
     ...state.depositos.map(d=>({tipo:'entrada', label:'Depósito', ...d})),
-    ...state.despesas.map(d=>({tipo:'saida', label:CATS[d.categoria]||d.categoria, ...d})),
+    ...state.despesas.map(d=>({tipo:'saida', label:nomeCat(d.categoria), ...d})),
   ].sort((a,b)=> (b.data||'').localeCompare(a.data||'')).slice(0,6);
 
   if(todos.length===0){
@@ -1837,10 +2517,10 @@ function renderDepositos(){
   document.getElementById('empty-depositos').classList.toggle('hidden', state.depositos.length>0);
   tbl.innerHTML = state.depositos.map(d=>`
     <tr>
-      <td>${fmtDate(d.data)}</td>
-      <td title="${esc(d.criadoPor?'Lançado por '+d.criadoPor:'')}">${esc(d.descricao||'-')}</td>
-      <td style="color:var(--green-light)">${fmtMoney(d.valor)}</td>
-      <td>${pode('depositos','lancar') ? `<button class="icon-btn quit" title="Editar" onclick="editarLancamento('depositos','${d.id}')"><i class="fa-solid fa-pen"></i></button>` : ''}${pode('depositos','excluir') ? `<button class="icon-btn" onclick="excluirDeposito('${d.id}')"><i class="fa-solid fa-trash"></i></button>` : ''}</td>
+      <td class="c-info">${fmtDate(d.data)}</td>
+      <td class="c-nome" title="${esc(d.criadoPor?'Lançado por '+d.criadoPor:'')}">${esc(d.descricao||'-')}${icPendente(d)}</td>
+      <td class="c-valor" style="color:var(--green-light)">${fmtMoney(d.valor)}</td>
+      <td class="c-acoes">${pode('depositos','lancar') ? `<button class="icon-btn quit" title="Editar" onclick="editarLancamento('depositos',${arg(d.id)})"><i class="fa-solid fa-pen"></i></button>` : ''}${pode('depositos','excluir') ? `<button class="icon-btn" aria-label="Excluir" title="Excluir" onclick="excluirDeposito(${arg(d.id)})"><i class="fa-solid fa-trash"></i></button>` : ''}</td>
     </tr>`).join('');
 }
 
@@ -1848,22 +2528,21 @@ function renderFixas(){
   const tbl = document.getElementById('tbl-fixas');
   document.getElementById('empty-fixas').classList.toggle('hidden', state.fixas.length>0);
   tbl.innerHTML = state.fixas.map(f=>{
-    const prox = f.ativa ? proximoVencimento(f.diaVencimento) : null;
-    let vencTxt = f.diaVencimento ? `dia ${f.diaVencimento}` : '-';
-    if(prox){
-      const dd = prox.diffDias;
-      vencTxt += dd<=7 ? ` <span style="color:var(--gold);font-size:11px;">(${dd===0?'hoje':dd===1?'amanhã':'em '+dd+'d'})</span>` : '';
+    const prox = f.ativa ? proximoVencimento(f) : null;
+    let vencTxt = f.diaVencimento ? `dia ${esc(f.diaVencimento)}` : '-';
+    if(prox && prox.diffDias<=7){
+      vencTxt += ` <span style="color:var(${prox.diffDias<0 ? '--red' : '--gold'});font-size:11px;">(${textoVencimento(prox.diffDias)})</span>`;
     }
     return `<tr>
-      <td>${esc(f.nome)}</td>
-      <td><span class="tag">${CATS[f.categoria]||f.categoria}</span></td>
-      <td>${vencTxt}</td>
-      <td>${fmtMoney(f.valor)}</td>
-      <td><span class="tag ${f.ativa?'entrada':'saida'}">${f.ativa?'ativa':'inativa'}</span>${f.ativa && fixaPagaNoMes(f.id, todayStr().slice(0,7)) ? ' <span class="tag pago">paga no mês</span>' : ''}</td>
-      <td>
-        ${f.ativa && pode('despesas','lancar') && !fixaPagaNoMes(f.id, todayStr().slice(0,7)) ? `<button class="icon-btn quit" onclick="pagarFixa('${f.id}')"><i class="fa-solid fa-check"></i> pagar</button>` : ''}
-        ${pode('fixas','lancar') ? `<button class="icon-btn quit" onclick="toggleFixa('${f.id}', ${f.ativa})"><i class="fa-solid ${f.ativa?'fa-pause':'fa-play'}"></i> ${f.ativa?'desativar':'ativar'}</button>` : ''}
-        ${pode('fixas','excluir') ? `<button class="icon-btn" onclick="excluirFixa('${f.id}')"><i class="fa-solid fa-trash"></i></button>` : ''}
+      <td class="c-nome">${esc(f.nome)}${icPendente(f)}</td>
+      <td class="c-info"><span class="tag">${nomeCat(f.categoria)}</span></td>
+      <td class="c-info">${vencTxt}</td>
+      <td class="c-valor">${fmtMoney(f.valor)}</td>
+      <td class="c-info"><span class="tag ${f.ativa?'entrada':'saida'}">${f.ativa?'ativa':'inativa'}</span>${f.ativa && fixaPagaNoMes(f.id, todayStr().slice(0,7)) ? ' <span class="tag pago">paga no mês</span>' : ''}</td>
+      <td class="c-acoes">
+        ${f.ativa && pode('despesas','lancar') && !fixaPagaNoMes(f.id, todayStr().slice(0,7)) ? `<button class="icon-btn quit" onclick="pagarFixa(${arg(f.id)})"><i class="fa-solid fa-check"></i> pagar</button>` : ''}
+        ${pode('fixas','lancar') ? `<button class="icon-btn quit" onclick="toggleFixa(${arg(f.id)}, ${!!f.ativa})"><i class="fa-solid ${f.ativa?'fa-pause':'fa-play'}"></i> ${f.ativa?'desativar':'ativar'}</button>` : ''}
+        ${pode('fixas','excluir') ? `<button class="icon-btn" aria-label="Excluir" title="Excluir" onclick="excluirFixa(${arg(f.id)})"><i class="fa-solid fa-trash"></i></button>` : ''}
       </td>
     </tr>`;
   }).join('');
@@ -1874,11 +2553,11 @@ function renderDespesas(){
   document.getElementById('empty-despesas').classList.toggle('hidden', state.despesas.length>0);
   tbl.innerHTML = state.despesas.map(d=>`
     <tr>
-      <td>${fmtDate(d.data)}</td>
-      <td><span class="tag">${CATS[d.categoria]||d.categoria}</span></td>
-      <td title="${esc(d.criadoPor?'Lançado por '+d.criadoPor:'')}">${esc(d.descricao||'-')}</td>
-      <td style="color:var(--red)">${fmtMoney(d.valor)}</td>
-      <td>${pode('despesas','lancar') ? `<button class="icon-btn quit" title="Editar" onclick="editarLancamento('despesas','${d.id}')"><i class="fa-solid fa-pen"></i></button>` : ''}${pode('despesas','excluir') ? `<button class="icon-btn" onclick="excluirDespesa('${d.id}')"><i class="fa-solid fa-trash"></i></button>` : ''}</td>
+      <td class="c-info">${fmtDate(d.data)}</td>
+      <td class="c-info"><span class="tag">${nomeCat(d.categoria)}</span></td>
+      <td class="c-nome" title="${esc(d.criadoPor?'Lançado por '+d.criadoPor:'')}">${esc(d.descricao||'-')}${icPendente(d)}</td>
+      <td class="c-valor" style="color:var(--red)">${fmtMoney(d.valor)}</td>
+      <td class="c-acoes">${pode('despesas','lancar') ? `<button class="icon-btn quit" title="Editar" onclick="editarLancamento('despesas',${arg(d.id)})"><i class="fa-solid fa-pen"></i></button>` : ''}${pode('despesas','excluir') ? `<button class="icon-btn" aria-label="Excluir" title="Excluir" onclick="excluirDespesa(${arg(d.id)})"><i class="fa-solid fa-trash"></i></button>` : ''}</td>
     </tr>`).join('');
 }
 
@@ -1888,15 +2567,15 @@ function renderEmprestimos(){
   tbl.innerHTML = state.emprestimos.map(e=>{
     const dev = (e.devolucoes||[]).reduce((a,d)=>a+d.valor,0);
     return `<tr>
-      <td>${fmtDate(e.data)}</td>
-      <td title="${esc(e.criadoPor?'Lançado por '+e.criadoPor:'')}">${esc(e.motivo||'-')}</td>
-      <td>${fmtMoney(e.valor)}</td>
-      <td>${fmtMoney(dev)}</td>
-      <td><span class="tag ${e.status}">${e.status}</span></td>
-      <td>
-        ${e.status==='aberto' && pode('emprestimos','lancar') ? `<button class="icon-btn quit" onclick="registrarDevolucao('${e.id}', ${e.valor}, ${dev})"><i class="fa-solid fa-rotate-left"></i> devolver</button>` : ''}
-        ${pode('emprestimos','lancar') ? `<button class="icon-btn quit" title="Editar" onclick="editarLancamento('emprestimos','${e.id}')"><i class="fa-solid fa-pen"></i></button>` : ''}
-        ${pode('emprestimos','excluir') ? `<button class="icon-btn" onclick="excluirEmprestimo('${e.id}')"><i class="fa-solid fa-trash"></i></button>` : ''}
+      <td class="c-info">${fmtDate(e.data)}</td>
+      <td class="c-nome" title="${esc(e.criadoPor?'Lançado por '+e.criadoPor:'')}">${esc(e.motivo||'-')}${icPendente(e)}</td>
+      <td class="c-valor">${fmtMoney(e.valor)}</td>
+      <td class="c-info" data-rotulo="devolvido">${fmtMoney(dev)}</td>
+      <td class="c-info"><span class="tag ${e.status==='quitado'?'quitado':'aberto'}">${e.status==='quitado'?'quitado':'aberto'}</span></td>
+      <td class="c-acoes">
+        ${e.status==='aberto' && pode('emprestimos','lancar') ? `<button class="icon-btn quit" onclick="registrarDevolucao(${arg(e.id)})"><i class="fa-solid fa-rotate-left"></i> devolver</button>` : ''}
+        ${pode('emprestimos','lancar') ? `<button class="icon-btn quit" title="Editar" onclick="editarLancamento('emprestimos',${arg(e.id)})"><i class="fa-solid fa-pen"></i></button>` : ''}
+        ${pode('emprestimos','excluir') ? `<button class="icon-btn" aria-label="Excluir" title="Excluir" onclick="excluirEmprestimo(${arg(e.id)})"><i class="fa-solid fa-trash"></i></button>` : ''}
       </td>
     </tr>`;
   }).join('');

@@ -3,3 +3,6 @@
 DinheiroDePinga/
 dinheiro-de-pinga-pwa/
 *.zip
+*-debug.log
+.firebase/
+.claude/

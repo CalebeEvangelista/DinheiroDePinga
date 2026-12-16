@@ -21,6 +21,19 @@ service cloud.firestore {
         || (ehMembroAtivo(loja) && membro(loja).permissoes.dashboard == true);
     }
 
+    function emailLogado() { return request.auth.token.email.lower(); }
+    // Só entra na loja quem tem convite dela, no próprio e-mail, com exatamente as permissões
+    // que o ADM marcou. O convite é apagado na mesma gravação, então só vale uma vez.
+    function aceitaConvite(loja, novo) {
+      let caminho = /databases/$(database)/documents/convites/$(emailLogado());
+      let convite = get(caminho).data;
+      return convite.donoUid == loja
+        && novo.permissoes == convite.permissoes
+        && novo.email == emailLogado()
+        && novo.ativo == true
+        && !existsAfter(caminho);
+    }
+
     match /usuarios/{loja} {
       allow read: if ehDono(loja) || ehMembroAtivo(loja) || (logado() && resource.data.donoUid != null && request.auth.uid == loja);
       allow create, update: if logado() && request.auth.uid == loja;
@@ -29,7 +42,8 @@ service cloud.firestore {
       match /membros/{uid} {
         allow read: if ehDono(loja) || (logado() && request.auth.uid == uid);
         // o próprio convidado cria seu vínculo ao aceitar o convite (batch em aceitarConvite)
-        allow create: if ehDono(loja) || (logado() && request.auth.uid == uid);
+        allow create: if ehDono(loja)
+          || (logado() && request.auth.uid == uid && aceitaConvite(loja, request.resource.data));
         allow update, delete: if ehDono(loja);
       }
 
@@ -44,10 +58,22 @@ service cloud.firestore {
       }
     }
 
+    // Marca "este e-mail já tem loja própria", consultada antes de criar um convite.
+    // Dá pra conferir um e-mail por vez, nunca listar. Só o dono da loja marca o próprio e-mail.
+    match /emailsComLoja/{email} {
+      allow get: if logado();
+      allow create, update: if logado() && email == emailLogado()
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('donoUid', null) == null
+        && request.resource.data.keys().hasOnly(['criadoEm']);
+    }
+
     match /convites/{id} {
       allow read: if logado() && (resource.data.donoUid == request.auth.uid
         || resource.data.email == request.auth.token.email.lower());
-      allow create, update: if logado() && request.resource.data.donoUid == request.auth.uid;
+      allow create: if logado() && request.resource.data.donoUid == request.auth.uid;
+      // uma loja não pode tomar nem alterar o convite de outra
+      allow update: if logado() && resource.data.donoUid == request.auth.uid
+        && request.resource.data.donoUid == request.auth.uid;
       allow delete: if logado() && (resource.data.donoUid == request.auth.uid
         || resource.data.email == request.auth.token.email.lower());
     }
