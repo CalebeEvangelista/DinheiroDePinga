@@ -77,6 +77,7 @@ function comparar(dados, p, ateDia, parcial, primeiro){
   const qtdPorDia = Array(7).fill(0);
   for(let d = p.ini; d <= ateDia; d = somarDias(d, 1)) qtdPorDia[utc(d).getUTCDay()]++;
   const normal = lista => centavos(lista.filter(x=>dentro(x.data, base)).reduce((s,x)=>s + (ano ? x.valor : x.valor/4*qtdPorDia[utc(x.data).getUTCDay()]), 0));
+  const normalDia = DIAS_SEMANA.map((_, i)=>normal(dados.depositos.filter(d=>d.data && utc(d.data).getUTCDay()===i)));
   const par = (nome, lista) => { const atual = soma(lista.filter(x=>dentro(x.data, janela))), n = normal(lista); return {nome, atual, normal:n, variacao:variacao(atual, n)}; };
 
   const avulsas = dados.despesas.filter(d=>!d.fixaId && (dentro(d.data, base) || dentro(d.data, janela)));
@@ -102,7 +103,7 @@ function comparar(dados, p, ateDia, parcial, primeiro){
   }
   const folga = ano ? (diasEntre(base.ini, base.fim)+1)*0.15 : 4;
   return {base, valida: diasEntre(base.ini, primeiro) <= folga, cedo: parcial && diasEntre(p.ini, ateDia)+1 < CEDO[p.tipo],
-          depositos: par('Depósitos', dados.depositos), gastos: par('Gastos do dia a dia', avulsas), dias, contas, novas, faltam};
+          normalDia, depositos: par('Depósitos', dados.depositos), gastos: par('Gastos do dia a dia', avulsas), dias, contas, novas, faltam};
 }
 
 // dados: {depositos, despesas, fixas, emprestimos, diasAbertos, categorias}
@@ -132,6 +133,7 @@ export function calcularResumo(dados, tipo, ref, hoje){
   const avulsas = atual.despesas.filter(d=>!d.fixaId); // sem as contas fixas, que caem no dia do vencimento
   const porDiaSemana = DIAS_SEMANA.map((nome, i)=>({
     nome,
+    normal: comparacao.normalDia[i],
     depositos: soma(atual.depositos.filter(d=>utc(d.data).getUTCDay()===i)),
     despesas: soma(avulsas.filter(d=>utc(d.data).getUTCDay()===i)),
     qtdDespesas: avulsas.filter(d=>utc(d.data).getUTCDay()===i).length,

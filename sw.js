@@ -1,5 +1,5 @@
 // Troque a versão a cada deploy para forçar a atualização do cache
-const CACHE = 'dinheiro-de-pinga-v3';
+const CACHE = 'dinheiro-de-pinga-v4';
 const FB = 'https://www.gstatic.com/firebasejs/10.13.0/';
 const FA = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/';
 const ASSETS = [
@@ -7,6 +7,7 @@ const ASSETS = [
   './icon-192.png', './icon-512.png', './icon-512-maskable.png',
   FB + 'firebase-app.js', FB + 'firebase-auth.js', FB + 'firebase-firestore.js',
   'https://cdn.jsdelivr.net/npm/sweetalert2@11.26.28/dist/sweetalert2.all.min.js',
+  'https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Big+Shoulders+Display:wght@800;900&display=swap',
   FA + 'css/all.min.css', FA + 'webfonts/fa-solid-900.woff2'
 ];
 
@@ -33,12 +34,12 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // nunca cachear chamadas do Firestore/Auth (dados em tempo real)
-  if (url.hostname.endsWith('googleapis.com') || url.hostname.endsWith('firebaseapp.com')) return;
+  if ((url.hostname.endsWith('googleapis.com') && url.hostname !== 'fonts.googleapis.com') || url.hostname.endsWith('firebaseapp.com')) return;
 
   // bibliotecas versionadas e fontes/ícones: cache primeiro
   if (url.origin !== location.origin) {
     event.respondWith(
-      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
