@@ -1,5 +1,5 @@
 // Troque a versão a cada deploy para forçar a atualização do cache
-const CACHE = 'dinheiro-de-pinga-v4';
+const CACHE = 'dinheiro-de-pinga-v5';
 const FB = 'https://www.gstatic.com/firebasejs/10.13.0/';
 const FA = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/';
 const ASSETS = [
